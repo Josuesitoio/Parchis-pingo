@@ -7,8 +7,8 @@
 ![Spring Boot 4.1.1](https://img.shields.io/badge/Spring_Boot-4.1.1-6DB33F?style=flat-square&logo=springboot&logoColor=white)
 ![Gradle Kotlin DSL](https://img.shields.io/badge/Gradle-Kotlin_DSL-02303A?style=flat-square&logo=gradle&logoColor=white)
 ![Java Swing](https://img.shields.io/badge/Desktop_UI-Java_Swing_%26_2D-007396?style=flat-square&logo=java&logoColor=white)
-![TCP Sockets](https://img.shields.io/badge/Networking-TCP_Sockets_:5050-1E3A8A?style=flat-square)
-![REST API](https://img.shields.io/badge/Web_API-REST_JSON_:8081-0F766E?style=flat-square)
+![TCP Sockets](https://img.shields.io/badge/Networking-TCP_Sockets_5050-1E3A8A?style=flat-square)
+![REST API](https://img.shields.io/badge/Web_API-REST_JSON_8081-0F766E?style=flat-square)
 ![HTML5 Canvas](https://img.shields.io/badge/Frontend_SPA-HTML5_Canvas_%26_ES6-E34F26?style=flat-square&logo=html5&logoColor=white)
 ![JUnit 5](https://img.shields.io/badge/Testing-JUnit_5_Jupiter-25A162?style=flat-square&logo=junit5&logoColor=white)
 
@@ -23,8 +23,7 @@
 [4. Diagramas de Paquetes](#4-diagramas-de-paquetes-por-componente) |
 [5. Diagramas de Clases](#5-diagramas-de-clases-por-componente-y-subsistema) |
 [6. Secuencia entre Jugadores](#6-diagrama-de-secuencia-envio-de-un-dato-desde-un-jugador-hasta-los-demas) |
-[7. Secuencias por Componente](#7-diagramas-de-secuencia-del-flujo-principal-de-cada-componente) |
-[Indice de Archivos Mermaid](#anexo-indice-de-archivos-mermaid-individuales)
+[7. Secuencias por Componente](#7-diagramas-de-secuencia-del-flujo-principal-de-cada-componente)
 
 </div>
 
@@ -36,7 +35,7 @@ La solucion se aloja integralmente bajo el directorio [`src/`](./src) y emplea u
 
 ### Matriz de Tecnologias
 
-| Categoria | Tecnologia / Libreria | Version / Estándar | Rol en el Proyecto (`src`) |
+| Categoria | Tecnologia / Libreria | Version / Estandar | Rol en el Proyecto (`src`) |
 |---|---|---|---|
 | **Lenguaje y Runtime** | Java SE (`OpenJDK` / `JVM`) | Java 17 (`--release 17`, UTF-8) | Lenguaje base de todas las capas, concurrencia multihilo, colecciones thread-safe y sockets. |
 | **Cliente de Escritorio** | Java Swing y Java 2D (`javax.swing`, `java.awt`) | JDK 17 Standard | Renderizado vectorial del tablero de 15x15 (`TableroView`), animaciones con `Timer` y vistas MVC (`VentanaJuego`, `Estilo`). |
@@ -76,8 +75,7 @@ El proyecto implementa una **Arquitectura en Capas Estricta (*Layered Architectu
   <p><em>Figura 1.1 — Organizacion conceptual en cuatro niveles arquitectonicos y modulo de arranque del sistema Parchis Pin-Go.</em></p>
 </div>
 
-### Diagrama Conceptual en Mermaid
-Archivo fuente individual: [`diagramas_mermaid/01_diagrama_conceptual.txt`](./diagramas_mermaid/01_diagrama_conceptual.txt)
+### Diagrama Conceptual (Mermaid)
 
 ```mermaid
 flowchart TB
@@ -86,7 +84,7 @@ flowchart TB
         JWeb["Jugador Web (Navegador SPA Canvas 2D)"]
     end
 
-    subgraph Ensambladores["Raiz de Composicion / Inyeccion de Dependencias"]
+    subgraph Ensambladores["Raiz de Composicion - Inyeccion de Dependencias"]
         Boot["Main / MainServidor / ParchisPinGoApplication"]
     end
 
@@ -95,34 +93,34 @@ flowchart TB
 
         subgraph CapaPresentacion["1. Capa de Presentacion (Interaccion Usuario y Adaptadores de Red)"]
             direction LR
-            PresSwing["Subsistema Escritorio MVC<br/>(Vistas Swing + Controladores)"]
-            PresSocketSrv["Subsistema Servidor TCP<br/>(ServidorParchis + AtiendeJugador + SalasEnRed)"]
-            PresWeb["Subsistema Web REST<br/>(GameApiController + SPA Static)"]
+            PresSwing["Subsistema Escritorio MVC<br/>(Vistas Swing y Controladores)"]
+            PresSocketSrv["Subsistema Servidor TCP<br/>(ServidorParchis, AtiendeJugador, SalasEnRed)"]
+            PresWeb["Subsistema Web REST<br/>(GameApiController y SPA Static)"]
         end
 
-        subgraph CapaNegocio["2. Capa de Negocio (Contratos I...Model y Logica de Casos de Uso CU1-CU6)"]
+        subgraph CapaNegocio["2. Capa de Negocio (Contratos I...Model y Casos de Uso CU1 a CU6)"]
             direction LR
             InterfacesNeg["Contratos de Negocio<br/>(IAuthModel, IInicioModel, IPartidaModel,<br/>ISincronizacionModel, ITurnoModel, IJuegoEnRedModel)"]
-            ModelosSrv["Modelos Locales / Servidor<br/>(FireBaseAuthModel, RedInicioModel, ServidorPartidaModel,<br/>ServidorSincronizacionModel, ServidorTurnoModel)"]
+            ModelosSrv["Modelos Locales y Servidor<br/>(FireBaseAuthModel, RedInicioModel, ServidorPartidaModel,<br/>ServidorSincronizacionModel, ServidorTurnoModel)"]
             ModelosRedCli["Modelos Proxy Cliente Red<br/>(RedJuegoModel, RedTurnoModel)"]
         end
 
         subgraph CapaDatos["3. Capa de Datos (Almacenamiento en Memoria, Pub/Sub y Transporte TCP)"]
             direction LR
             ConnMem["Almacen y Bus de Eventos<br/>(Connection Singleton: Usuarios, Salas, Suscriptores)"]
-            CliTCP["Transporte Socket Cliente<br/>(ClienteRed: Envio sincrono + Hilo LectorServidor)"]
+            CliTCP["Transporte Socket Cliente<br/>(ClienteRed: Envio sincrono e Hilo LectorServidor)"]
         end
 
         subgraph CapaDominio["4. Capa de Dominio (Nucleo Puro del Juego - Sin Dependencias Externas)"]
             direction LR
             Entidades["Entidades y Reglas<br/>(Partida, Sala, Tablero, Casilla, Ficha,<br/>Jugador, Turno, Dado, ReglasJuego)"]
-            EnumsEventos["Estados y Eventos<br/>(Enums Estado*, EventoSala, ServidorListener)"]
+            EnumsEventos["Estados y Eventos<br/>(Enums Estado, EventoSala, ServidorListener)"]
             Proto["Protocolo de Red<br/>(Protocolo: Comandos y Difusion TCP)"]
         end
     end
 
-    JDesk -->|"Eventos de UI (Clics, Teclado)"| PresSwing
-    JWeb -->|"HTTP Fetch / Polling JSON (Puerto 8081)"| PresWeb
+    JDesk -->|"Eventos de UI (Clics y Teclado)"| PresSwing
+    JWeb -->|"HTTP Fetch y Polling JSON (Puerto 8081)"| PresWeb
 
     Boot -.->|"Ensambla e inyecta capas"| CapaPresentacion
     Boot -.->|"Instancia implementaciones"| CapaNegocio
@@ -166,62 +164,61 @@ flowchart TB
   <p><em>Figura 2.1 — Topologia de despliegue fisico, entornos de ejecucion y artefactos distribuidos de Parchis Pin-Go.</em></p>
 </div>
 
-### Diagrama de Despliegue en Mermaid
-Archivo fuente individual: [`diagramas_mermaid/02_diagrama_despliegue.txt`](./diagramas_mermaid/02_diagrama_despliegue.txt)
+### Diagrama de Despliegue (Mermaid)
 
 ```mermaid
 flowchart LR
-    subgraph NodoClienteSwing["<<device>> Nodo Cliente Escritorio (1..4 PCs Jugadores)"]
+    subgraph NodoClienteSwing["[Dispositivo] Nodo Cliente Escritorio (1 a 4 PCs Jugadores)"]
         direction TB
-        subgraph JVMCliente["<<executionEnvironment>> JVM Java SE 17+ (Main)"]
-            UI_Swing["<<artifact>> Cliente Swing MVC<br/>(VentanaJuego, Vistas, Controladores)"]
-            Neg_Cli["<<artifact>> Negocio Cliente<br/>(FireBaseAuthModel, RedJuegoModel, RedTurnoModel)"]
-            Dat_Cli["<<artifact>> Datos Cliente<br/>(ClienteRed Socket TCP + Connection Local)"]
+        subgraph JVMCliente["[Entorno] JVM Java SE 17+ (Main)"]
+            UI_Swing["[Artefacto] Cliente Swing MVC<br/>(VentanaJuego, Vistas, Controladores)"]
+            Neg_Cli["[Artefacto] Negocio Cliente<br/>(FireBaseAuthModel, RedJuegoModel, RedTurnoModel)"]
+            Dat_Cli["[Artefacto] Datos Cliente<br/>(ClienteRed Socket TCP y Connection Local)"]
             UI_Swing --> Neg_Cli
             Neg_Cli --> Dat_Cli
         end
-        ReqCliSwing["Requerimientos:<br/>- SO: Windows / Linux / macOS (Entorno Grafico)<br/>- JRE / JDK 17 o superior<br/>- Red TCP/IP (LAN o Localhost)"]
+        ReqCliSwing["Requerimientos:<br/>- SO Windows, Linux o macOS con Entorno Grafico<br/>- JRE o JDK 17+<br/>- Red TCP/IP LAN o Localhost"]
     end
 
-    subgraph NodoServidorSockets["<<device>> Nodo Servidor de Juego TCP"]
+    subgraph NodoServidorSockets["[Dispositivo] Nodo Servidor de Juego TCP"]
         direction TB
-        subgraph JVMServidorTCP["<<executionEnvironment>> JVM Java SE 17+ (MainServidor)"]
-            Srv_TCP["<<artifact>> Presentacion Sockets<br/>(ServidorParchis :5050, AtiendeJugador [1 hilo/cliente], SalasEnRed)"]
-            Neg_SrvTCP["<<artifact>> Negocio Servidor<br/>(RedInicioModel, ServidorPartidaModel, ServidorTurnoModel)"]
-            Dat_SrvTCP["<<artifact>> Datos en Memoria<br/>(Connection Singleton ConcurrentHashMap)"]
-            Dom_SrvTCP["<<artifact>> Dominio Parchis<br/>(Partida, Sala, Tablero, ReglasJuego, Protocolo)"]
+        subgraph JVMServidorTCP["[Entorno] JVM Java SE 17+ (MainServidor)"]
+            Srv_TCP["[Artefacto] Presentacion Sockets<br/>(ServidorParchis 5050, AtiendeJugador 1 hilo por cliente, SalasEnRed)"]
+            Neg_SrvTCP["[Artefacto] Negocio Servidor<br/>(RedInicioModel, ServidorPartidaModel, ServidorTurnoModel)"]
+            Dat_SrvTCP["[Artefacto] Datos en Memoria<br/>(Connection Singleton ConcurrentHashMap)"]
+            Dom_SrvTCP["[Artefacto] Dominio Parchis<br/>(Partida, Sala, Tablero, ReglasJuego, Protocolo)"]
             Srv_TCP --> Neg_SrvTCP
             Neg_SrvTCP --> Dat_SrvTCP
             Neg_SrvTCP --> Dom_SrvTCP
         end
-        ReqSrvTCP["Requerimientos:<br/>- SO: Windows / Linux Server<br/>- JRE / JDK 17 o superior<br/>- Puerto TCP 5050 abierto en Firewall"]
+        ReqSrvTCP["Requerimientos:<br/>- SO Windows o Linux Server<br/>- JRE o JDK 17+<br/>- Puerto TCP 5050 abierto en Firewall"]
     end
 
-    subgraph NodoClienteWeb["<<device>> Nodo Cliente Web (1..4 Dispositivos)"]
+    subgraph NodoClienteWeb["[Dispositivo] Nodo Cliente Web (1 a 4 Dispositivos)"]
         direction TB
-        subgraph BrowserEnv["<<executionEnvironment>> Navegador Web Moderno"]
-            SPA_Web["<<artifact>> Cliente Web SPA<br/>(index.html, style.css, app.js Canvas 2D + Web Audio API)"]
+        subgraph BrowserEnv["[Entorno] Navegador Web Moderno"]
+            SPA_Web["[Artefacto] Cliente Web SPA<br/>(index.html, style.css, app.js Canvas 2D y Web Audio API)"]
         end
-        ReqCliWeb["Requerimientos:<br/>- Navegador con soporte HTML5 Canvas, ES6 y Fetch API<br/>- Conectividad HTTP al puerto 8081"]
+        ReqCliWeb["Requerimientos:<br/>- Navegador con HTML5 Canvas, ES6 y Fetch API<br/>- Conectividad HTTP al puerto 8081"]
     end
 
-    subgraph NodoServidorWeb["<<device>> Nodo Servidor de Aplicaciones Web"]
+    subgraph NodoServidorWeb["[Dispositivo] Nodo Servidor de Aplicaciones Web"]
         direction TB
-        subgraph SpringBootEnv["<<executionEnvironment>> JVM 17+ / Spring Boot 4.1.1 (Tomcat Embebido :8081)"]
-            Ctrl_REST["<<artifact>> Presentacion Web REST<br/>(GameApiController /api/* + Recursos Estaticos)"]
-            Neg_SrvWeb["<<artifact>> Beans de Negocio<br/>(FireBaseAuthModel, RedInicioModel, ServidorPartidaModel, ServidorTurnoModel)"]
-            Dat_SrvWeb["<<artifact>> Bean de Datos<br/>(Connection Singleton en Memoria)"]
-            Dom_SrvWeb["<<artifact>> Dominio Parchis<br/>(Entidades, ReglasJuego, Enums)"]
+        subgraph SpringBootEnv["[Entorno] JVM 17+ y Spring Boot 4.1.1 (Tomcat Embebido 8081)"]
+            Ctrl_REST["[Artefacto] Presentacion Web REST<br/>(GameApiController /api/* y Recursos Estaticos)"]
+            Neg_SrvWeb["[Artefacto] Beans de Negocio<br/>(FireBaseAuthModel, RedInicioModel, ServidorPartidaModel, ServidorTurnoModel)"]
+            Dat_SrvWeb["[Artefacto] Bean de Datos<br/>(Connection Singleton en Memoria)"]
+            Dom_SrvWeb["[Artefacto] Dominio Parchis<br/>(Entidades, ReglasJuego, Enums)"]
             Ctrl_REST --> Neg_SrvWeb
             Neg_SrvWeb --> Dat_SrvWeb
             Neg_SrvWeb --> Dom_SrvWeb
         end
-        ReqSrvWeb["Requerimientos:<br/>- SO: Windows / Linux / macOS<br/>- JRE / JDK 17+ y Spring Boot WebMVC<br/>- Puerto TCP 8081 disponible"]
+        ReqSrvWeb["Requerimientos:<br/>- SO Windows, Linux o macOS<br/>- JRE o JDK 17+ y Spring Boot WebMVC<br/>- Puerto TCP 8081 disponible"]
     end
 
-    Dat_Cli <-->|"TCP/IP Socket Bidireccional (Puerto 5050)<br/>Protocolo de lineas UTF-8:<br/>Comandos (ENTRAR, CREAR, UNIRSE, LISTO, INICIAR, LANZAR, MOVER, PASAR)<br/>Respuestas (OK/ERROR) y Difusion Push (SALA|, PARTIDA|, EVENTO|)"| Srv_TCP
+    Dat_Cli <-->|"TCP/IP Socket Bidireccional Puerto 5050<br/>Protocolo texto UTF-8: Comandos ENTRAR CREAR UNIRSE LISTO INICIAR LANZAR MOVER PASAR<br/>Respuestas OK o ERROR y Difusion Push SALA PARTIDA EVENTO"| Srv_TCP
 
-    SPA_Web <-->|"HTTP/1.1 REST API + JSON Polling (Puerto 8081)<br/>GET / index.html, app.js, style.css<br/>POST/GET /api/auth/* y /api/salas/{codigo}/*"| Ctrl_REST
+    SPA_Web <-->|"HTTP/1.1 REST API y JSON Polling Puerto 8081<br/>GET index.html app.js style.css<br/>POST y GET /api/auth/* y /api/salas/codigo/*"| Ctrl_REST
 ```
 
 ### Especificacion de Nodos, Comunicaciones y Requerimientos
@@ -256,19 +253,17 @@ flowchart LR
 
 ## 3. Diagrama de Componentes
 
-Archivo fuente individual: [`diagramas_mermaid/03_diagrama_componentes.txt`](./diagramas_mermaid/03_diagrama_componentes.txt)
-
 ```mermaid
 flowchart TB
-    subgraph CompArranque["<<component>> Ensamblador / Raiz de Composicion"]
+    subgraph CompArranque["[Componente] Ensamblador - Raiz de Composicion"]
         PkgRoot["Paquete: mx.edu.itson.parchis_pingo<br/>(Main, MainServidor, ParchisPinGoApplication)"]
     end
 
-    subgraph CompPresentacion["<<component>> Componente de Presentacion"]
+    subgraph CompPresentacion["[Componente] Componente de Presentacion"]
         direction LR
-        SubSwing["<<subcomponent>> Presentacion Escritorio MVC<br/>Paquetes:<br/>- presentacion.vista<br/>- presentacion.controlador"]
-        SubRedSrv["<<subcomponent>> Presentacion Servidor Sockets<br/>Paquete:<br/>- presentacion.red"]
-        SubWeb["<<subcomponent>> Presentacion Web REST/SPA<br/>Paquetes:<br/>- presentacion.web<br/>- resources.static (html/css/js)"]
+        SubSwing["[Subcomponente] Presentacion Escritorio MVC<br/>Paquetes:<br/>- presentacion.vista<br/>- presentacion.controlador"]
+        SubRedSrv["[Subcomponente] Presentacion Servidor Sockets<br/>Paquete:<br/>- presentacion.red"]
+        SubWeb["[Subcomponente] Presentacion Web REST y SPA<br/>Paquetes:<br/>- presentacion.web<br/>- resources.static (html, css, js)"]
     end
 
     subgraph InterfacesNegocio["Interfaces Provistas por Negocio (Contratos de Capa)"]
@@ -281,17 +276,17 @@ flowchart TB
         IRed(("IJuegoEnRedModel"))
     end
 
-    subgraph CompNegocio["<<component>> Componente de Negocio"]
-        PkgNegocio["Paquete: mx.edu.itson.parchis_pingo.negocio<br/>Implementaciones Servidor/Local:<br/>- FireBaseAuthModel, RedInicioModel, ServidorPartidaModel,<br/>  ServidorSincronizacionModel, ServidorTurnoModel<br/>Implementaciones Cliente TCP:<br/>- RedJuegoModel, RedTurnoModel"]
+    subgraph CompNegocio["[Componente] Componente de Negocio"]
+        PkgNegocio["Paquete: mx.edu.itson.parchis_pingo.negocio<br/>Implementaciones Servidor y Local:<br/>- FireBaseAuthModel, RedInicioModel, ServidorPartidaModel,<br/>  ServidorSincronizacionModel, ServidorTurnoModel<br/>Implementaciones Cliente TCP:<br/>- RedJuegoModel, RedTurnoModel"]
     end
 
-    subgraph CompDatos["<<component>> Componente de Datos"]
+    subgraph CompDatos["[Componente] Componente de Datos"]
         direction LR
         SubDatosMem["Almacen y Pub/Sub en Memoria<br/>Paquete: datos<br/>(Connection)"]
         SubDatosRed["Cliente Socket TCP<br/>Paquete: datos.red<br/>(ClienteRed)"]
     end
 
-    subgraph CompDominio["<<component>> Componente de Dominio"]
+    subgraph CompDominio["[Componente] Componente de Dominio"]
         PkgDominio["Paquetes:<br/>- dominio.entidades<br/>- dominio.enums<br/>- dominio.eventos (EventoSala, ServidorListener)<br/>- dominio.protocolo (Protocolo)"]
     end
 
@@ -322,7 +317,7 @@ flowchart TB
     ITurno --- PkgNegocio
     IRed --- PkgNegocio
 
-    PkgNegocio -->|"Consulta/Guarda/Notifica"| SubDatosMem
+    PkgNegocio -->|"Consulta, Guarda y Notifica"| SubDatosMem
     PkgNegocio -->|"Envia comandos TCP"| SubDatosRed
     SubDatosRed <-->|"TCP Puerto 5050 (Protocolo)"| SubRedSrv
     SubDatosRed -->|"Notifica EventoSala"| SubDatosMem
@@ -347,40 +342,39 @@ flowchart TB
 ## 4. Diagramas de Paquetes por Componente
 
 ### 4.1 Paquetes del Componente de Presentacion
-Archivo fuente individual: [`diagramas_mermaid/04a_diagrama_paquetes_presentacion.txt`](./diagramas_mermaid/04a_diagrama_paquetes_presentacion.txt)
 
 ```mermaid
 flowchart TB
     subgraph CompPresentacion["Componente de Presentacion (mx.edu.itson.parchis_pingo.presentacion)"]
         direction TB
 
-        subgraph PkgControlador["<<package>> presentacion.controlador"]
-            CList["Clases Controladoras Swing MVC:<br/>- AuthController (CU2)<br/>- InicioController (CU1)<br/>- UnirsePartidaController (CU4)<br/>- SolicitarInicioController (CU4/CU5)<br/>- IniciarPartidaController (CU3)<br/>- TurnoController (CU6)<br/>- RedController (Sockets Cliente)"]
+        subgraph PkgControlador["[Paquete] presentacion.controlador"]
+            CList["Clases Controladoras Swing MVC:<br/>- AuthController (CU2)<br/>- InicioController (CU1)<br/>- UnirsePartidaController (CU4)<br/>- SolicitarInicioController (CU4 y CU5)<br/>- IniciarPartidaController (CU3)<br/>- TurnoController (CU6)<br/>- RedController (Sockets Cliente)"]
         end
 
-        subgraph PkgVista["<<package>> presentacion.vista"]
+        subgraph PkgVista["[Paquete] presentacion.vista"]
             VList["Pantallas, Dialogos e Infraestructura Swing:<br/>- VentanaJuego (JFrame contenedor), Estilo<br/>- LoginView, RegistroView, RecuperarContrasenaView, RestablecerContrasenaView<br/>- InicioView, ConfigurarPartidaView, IngresarCodigoView, JugarEnRedView<br/>- SalaEsperaView, ConfirmarInicioView, EstadoSolicitudInicioView, SalaIncompletaView<br/>- TableroView (Tablero 15x15 y animaciones)"]
         end
 
-        subgraph PkgRed["<<package>> presentacion.red"]
-            RList["Servidor TCP Multihilo:<br/>- ServidorParchis (ServerSocket :5050)<br/>- AtiendeJugador (Runnable por cliente)<br/>- SalasEnRed (Difusion sincronizada por sala)"]
+        subgraph PkgRed["[Paquete] presentacion.red"]
+            RList["Servidor TCP Multihilo:<br/>- ServidorParchis (ServerSocket 5050)<br/>- AtiendeJugador (Runnable por cliente)<br/>- SalasEnRed (Difusion sincronizada por sala)"]
         end
 
-        subgraph PkgWeb["<<package>> presentacion.web + resources/static"]
-            WList["Presentacion Web REST y SPA:<br/>- GameApiController (@RestController /api)<br/>- static/index.html, static/css/style.css, static/js/app.js"]
+        subgraph PkgWeb["[Paquete] presentacion.web y resources/static"]
+            WList["Presentacion Web REST y SPA:<br/>- GameApiController (RestController /api)<br/>- static/index.html, static/css/style.css, static/js/app.js"]
         end
     end
 
     subgraph Externos["Paquetes Requeridos de Capas Inferiores"]
         direction LR
-        ExtNeg["<<package>> negocio<br/>(Solo interfaces I...Model)"]
-        ExtDomEnt["<<package>> dominio.entidades"]
-        ExtDomEnum["<<package>> dominio.enums"]
-        ExtDomEvt["<<package>> dominio.eventos"]
-        ExtDomProt["<<package>> dominio.protocolo"]
+        ExtNeg["[Paquete] negocio<br/>(Solo interfaces I...Model)"]
+        ExtDomEnt["[Paquete] dominio.entidades"]
+        ExtDomEnum["[Paquete] dominio.enums"]
+        ExtDomEvt["[Paquete] dominio.eventos"]
+        ExtDomProt["[Paquete] dominio.protocolo"]
     end
 
-    PkgControlador <-->|"import / navegacion"| PkgVista
+    PkgControlador <-->|"import y navegacion"| PkgVista
     PkgControlador -.->|"import I...Model"| ExtNeg
     PkgControlador -.->|"import"| ExtDomEnt
     PkgControlador -.->|"import"| ExtDomEnum
@@ -402,7 +396,7 @@ flowchart TB
     PkgWeb -.->|"import"| ExtDomEnum
 ```
 
-- **`presentacion.vista`**: Contiene las 15 clases graficas de Swing. Incluye el contenedor principal `VentanaJuego` (`JFrame` con menu de simulacion de red y dado demo), la fabrica visual de tema oscuro `Estilo`, las vistas de cuenta (`LoginView`, `RegistroView`, `RecuperarContrasenaView`, `RestablecerContrasenaView`), navegacion y configuracion (`InicioView`, `ConfigurarPartidaView`, `IngresarCodigoView`, `JugarEnRedView`), sala de espera y dialogos modales/no modales (`SalaEsperaView`, `ConfirmarInicioView`, `EstadoSolicitudInicioView`, `SalaIncompletaView`) y el lienzo interactivo del juego (`TableroView`).
+- **`presentacion.vista`**: Contiene las 15 clases graficas de Swing. Incluye el contenedor principal `VentanaJuego` (`JFrame` con menu de simulacion de red y dado demo), la fabrica visual de tema oscuro `Estilo`, las vistas de cuenta (`LoginView`, `RegistroView`, `RecuperarContrasenaView`, `RestablecerContrasenaView`), navegacion y configuracion (`InicioView`, `ConfigurarPartidaView`, `IngresarCodigoView`, `JugarEnRedView`), sala de espera y dialogos (`SalaEsperaView`, `ConfirmarInicioView`, `EstadoSolicitudInicioView`, `SalaIncompletaView`) y el lienzo interactivo del juego (`TableroView`).
 - **`presentacion.controlador`**: Contiene los 7 controladores MVC (`AuthController`, `InicioController`, `UnirsePartidaController`, `SolicitarInicioController`, `IniciarPartidaController`, `TurnoController`, `RedController`) encargados de capturar eventos de usuario, suscribirse como `ServidorListener` a eventos de sala/turno y coordinar las vistas con las interfaces de negocio.
 - **`presentacion.red`**: Contiene la interfaz de servidor por sockets TCP compuesta por `ServidorParchis` (ciclo `accept()`), `AtiendeJugador` (interprete de comandos por hilo) y `SalasEnRed` (difusor sincronizado por codigo de sala).
 - **`presentacion.web`** *(y `resources/static`)*: Contiene `GameApiController` para exponer toda la funcionalidad por HTTP/JSON hacia el cliente web estatico (`index.html`, `style.css`, `app.js`).
@@ -410,25 +404,24 @@ flowchart TB
 ---
 
 ### 4.2 Paquetes del Componente de Negocio
-Archivo fuente individual: [`diagramas_mermaid/04b_diagrama_paquetes_negocio.txt`](./diagramas_mermaid/04b_diagrama_paquetes_negocio.txt)
 
 ```mermaid
 flowchart TB
     subgraph CompNegocio["Componente de Negocio"]
-        subgraph PkgNegocio["<<package>> mx.edu.itson.parchis_pingo.negocio"]
+        subgraph PkgNegocio["[Paquete] mx.edu.itson.parchis_pingo.negocio"]
             direction LR
-            GrpInterfaces["Contratos / Interfaces Publicas:<br/>- IAuthModel (CU2)<br/>- IInicioModel (CU1)<br/>- IPartidaModel (CU3)<br/>- ISincronizacionModel (Pub/Sub)<br/>- ITurnoModel (CU6)<br/>- IJuegoEnRedModel (Red TCP)"]
-            GrpImplLocalSrv["Implementaciones Servidor / Memoria:<br/>- FireBaseAuthModel<br/>- RedInicioModel<br/>- ServidorPartidaModel<br/>- ServidorSincronizacionModel<br/>- ServidorTurnoModel"]
+            GrpInterfaces["Contratos e Interfaces Publicas:<br/>- IAuthModel (CU2)<br/>- IInicioModel (CU1)<br/>- IPartidaModel (CU3)<br/>- ISincronizacionModel (Pub/Sub)<br/>- ITurnoModel (CU6)<br/>- IJuegoEnRedModel (Red TCP)"]
+            GrpImplLocalSrv["Implementaciones Servidor y Memoria:<br/>- FireBaseAuthModel<br/>- RedInicioModel<br/>- ServidorPartidaModel<br/>- ServidorSincronizacionModel<br/>- ServidorTurnoModel"]
             GrpImplRedCli["Implementaciones Proxy Cliente TCP:<br/>- RedJuegoModel<br/>- RedTurnoModel"]
         end
     end
 
     subgraph Externos["Paquetes Requeridos de Capas Inferiores"]
         direction LR
-        PkgDatos["<<package>> datos<br/>(Connection)"]
-        PkgDatosRed["<<package>> datos.red<br/>(ClienteRed)"]
-        PkgDomEnt["<<package>> dominio.entidades<br/>(Usuario, Sala, ConfiguracionPartida,<br/>Partida, Jugador, Turno, Tablero, Ficha,<br/>Casilla, ReglasJuego, ResultadoMovimiento)"]
-        PkgDomEvt["<<package>> dominio.eventos<br/>(EventoSala, ServidorListener)"]
+        PkgDatos["[Paquete] datos<br/>(Connection)"]
+        PkgDatosRed["[Paquete] datos.red<br/>(ClienteRed)"]
+        PkgDomEnt["[Paquete] dominio.entidades<br/>(Usuario, Sala, ConfiguracionPartida,<br/>Partida, Jugador, Turno, Tablero, Ficha,<br/>Casilla, ReglasJuego, ResultadoMovimiento)"]
+        PkgDomEvt["[Paquete] dominio.eventos<br/>(EventoSala, ServidorListener)"]
     end
 
     GrpImplLocalSrv -.->|"implements"| GrpInterfaces
@@ -446,27 +439,26 @@ flowchart TB
 ---
 
 ### 4.3 Paquetes del Componente de Datos
-Archivo fuente individual: [`diagramas_mermaid/04c_diagrama_paquetes_datos.txt`](./diagramas_mermaid/04c_diagrama_paquetes_datos.txt)
 
 ```mermaid
 flowchart TB
     subgraph CompDatos["Componente de Datos (mx.edu.itson.parchis_pingo.datos)"]
         direction LR
-        subgraph PkgDatos["<<package>> datos"]
+        subgraph PkgDatos["[Paquete] datos"]
             ClsConn["Clases:<br/>- Connection (Singleton)<br/>  Almacen concurrente de Usuarios, Salas,<br/>  Codigos de recuperacion y Suscriptores"]
         end
 
-        subgraph PkgDatosRed["<<package>> datos.red"]
-            ClsCliRed["Clases:<br/>- ClienteRed<br/>  Socket TCP cliente, cola de respuestas,<br/>  hilo LectorServidor y copia local de Sala/Partida"]
+        subgraph PkgDatosRed["[Paquete] datos.red"]
+            ClsCliRed["Clases:<br/>- ClienteRed<br/>  Socket TCP cliente, cola de respuestas,<br/>  hilo LectorServidor y copia local de Sala y Partida"]
         end
     end
 
     subgraph Externos["Paquetes Requeridos del Componente de Dominio"]
         direction LR
-        PkgDomEnt["<<package>> dominio.entidades<br/>(Usuario, Sala, ConfiguracionPartida, Partida,<br/>Turno, Jugador, JugadorAdmin, JugadorInvitado, Ficha)"]
-        PkgDomEnum["<<package>> dominio.enums<br/>(EstadoSala, EstadoPartida)"]
-        PkgDomEvt["<<package>> dominio.eventos<br/>(EventoSala, ServidorListener)"]
-        PkgDomProt["<<package>> dominio.protocolo<br/>(Protocolo)"]
+        PkgDomEnt["[Paquete] dominio.entidades<br/>(Usuario, Sala, ConfiguracionPartida, Partida,<br/>Turno, Jugador, JugadorAdmin, JugadorInvitado, Ficha)"]
+        PkgDomEnum["[Paquete] dominio.enums<br/>(EstadoSala, EstadoPartida)"]
+        PkgDomEvt["[Paquete] dominio.eventos<br/>(EventoSala, ServidorListener)"]
+        PkgDomProt["[Paquete] dominio.protocolo<br/>(Protocolo)"]
     end
 
     PkgDatosRed -.->|"import Connection (notificar EventoSala)"| PkgDatos
@@ -486,26 +478,25 @@ flowchart TB
 ---
 
 ### 4.4 Paquetes del Componente de Dominio
-Archivo fuente individual: [`diagramas_mermaid/04d_diagrama_paquetes_dominio.txt`](./diagramas_mermaid/04d_diagrama_paquetes_dominio.txt)
 
 ```mermaid
 flowchart TB
     subgraph CompDominio["Componente de Dominio (mx.edu.itson.parchis_pingo.dominio)"]
         direction TB
 
-        subgraph PkgProtocolo["<<package>> dominio.protocolo"]
-            PList["Clases:<br/>- Protocolo (PUERTO 5050, serializacion SALA|, PARTIDA|, EVENTO|)"]
+        subgraph PkgProtocolo["[Paquete] dominio.protocolo"]
+            PList["Clases:<br/>- Protocolo (PUERTO 5050, serializacion de tramas SALA, PARTIDA y EVENTO)"]
         end
 
-        subgraph PkgEventos["<<package>> dominio.eventos"]
+        subgraph PkgEventos["[Paquete] dominio.eventos"]
             EvList["Clases e Interfaces:<br/>- EventoSala (y enum interno EventoSala.Tipo)<br/>- ServidorListener (Interfaz Observer)"]
         end
 
-        subgraph PkgEntidades["<<package>> dominio.entidades"]
+        subgraph PkgEntidades["[Paquete] dominio.entidades"]
             EnList["Entidades y Reglas Puras del Juego (17 clases):<br/>- Usuario, Jugador, JugadorAdmin, JugadorInvitado<br/>- ConfiguracionPartida, Sala, SolicitudUnirse, SolicitudInicio, RespuestaJugador<br/>- Partida, Turno, Dado, Tablero, Casilla, Ficha<br/>- ReglasJuego, ResultadoMovimiento"]
         end
 
-        subgraph PkgEnums["<<package>> dominio.enums"]
+        subgraph PkgEnums["[Paquete] dominio.enums"]
             EmList["Enumeraciones de Estado (4 enums):<br/>- EstadoSala (ESPERANDO, INICIO_SOLICITADO, EN_JUEGO)<br/>- EstadoPartida (CREADA, EN_CURSO, FINALIZADA, ABANDONADA)<br/>- EstadoSolicitud (PENDIENTE, ACEPTADA, RECHAZADA, CANCELADA, EXPIRADA)<br/>- EstadoRespuesta (RESPONDIENDO, LISTO, NO_LISTO)"]
         end
     end
@@ -533,10 +524,9 @@ flowchart TB
 </div>
 
 > [!NOTE]
-> Para maximizar la legibilidad estructural, el Componente de Presentacion se divide a continuacion en sus dos subsistemas naturales: **5.1 Escritorio Swing MVC** y **5.2 Red TCP, Web REST y Ensambladores**, seguidos por **5.3 Negocio**, **5.4 Datos** y **5.5 Dominio**.
+> Para maximizar la legibilidad estructural en el documento, el Componente de Presentacion se presenta en sus dos subsistemas naturales (**5.1 Escritorio Swing MVC** y **5.2 Red TCP, Web REST y Ensambladores**), seguidos por **5.3 Negocio**, **5.4 Datos** y **5.5 Dominio**.
 
 ### 5.1 Clases de Presentacion — Subsistema Escritorio Swing MVC
-Archivo fuente individual: [`diagramas_mermaid/05a_diagrama_clases_presentacion_swing_mvc.txt`](./diagramas_mermaid/05a_diagrama_clases_presentacion_swing_mvc.txt)
 
 ```mermaid
 classDiagram
@@ -563,7 +553,6 @@ classDiagram
     }
 
     class Estilo {
-        <<final>>
         +aplicarTema() void
         +colorDe(String nombre) Color
         +columna() JPanel
@@ -741,7 +730,7 @@ classDiagram
 
     class SalaEsperaView {
         +mostrarSala(Sala sala, Jugador local) void
-        +actualizarLista(List~Jugador~ lista, int capacidad) void
+        +actualizarLista(List lista, int capacidad) void
         +mostrarSolicitudInicio(boolean visible) void
         +addToggleListoListener(ActionListener l) void
         +addIniciarJuegoListener(ActionListener l) void
@@ -771,7 +760,7 @@ classDiagram
         +resaltarTurno(Jugador jugador) void
         +getFichaSeleccionada() Ficha
         +mostrarValorDado(int valor) void
-        +resaltarFichasMovibles(List~Ficha~ fichas) void
+        +resaltarFichasMovibles(List fichas) void
         +actualizarTablero(Tablero tablero) void
         +habilitarDado(boolean habilitar) void
         +mostrarGanador(Jugador ganador, boolean esLocal) boolean
@@ -829,7 +818,6 @@ classDiagram
 ---
 
 ### 5.2 Clases de Presentacion — Subsistemas Red TCP, Web REST y Ensambladores
-Archivo fuente individual: [`diagramas_mermaid/05b_diagrama_clases_presentacion_red_y_web.txt`](./diagramas_mermaid/05b_diagrama_clases_presentacion_red_y_web.txt)
 
 ```mermaid
 classDiagram
@@ -840,18 +828,22 @@ classDiagram
 
     class IAuthModel {
         <<interface>>
+        +validarCredenciales(String email, String password) boolean
     }
 
     class IInicioModel {
         <<interface>>
+        +crearSala(ConfiguracionPartida config) boolean
     }
 
     class IPartidaModel {
         <<interface>>
+        +obtenerSala(String codigoSala) Sala
     }
 
     class ITurnoModel {
         <<interface>>
+        +lanzarDado() int
     }
 
     class ServidorParchis {
@@ -876,14 +868,14 @@ classDiagram
         +run() void
         +enviar(String linea) void
         -responder(String mensaje) String
-        -entrar(List~String~ partes) String
-        -crear(List~String~ partes) String
-        -unirse(List~String~ partes) String
+        -entrar(List partes) String
+        -crear(List partes) String
+        -unirse(List partes) String
         -listo() String
         -iniciar() String
-        -lanzar(List~String~ partes) String
-        -movibles(List~String~ partes) String
-        -mover(List~String~ partes) String
+        -lanzar(List partes) String
+        -movibles(List partes) String
+        -mover(List partes) String
         -ganador() String
         -extra() String
         -pasar() String
@@ -892,11 +884,10 @@ classDiagram
     }
 
     class SalasEnRed {
-        <<final>>
         -Map JUGADORES
         +agregar(String codigoSala, AtiendeJugador jugador) void
         +quitar(String codigoSala, AtiendeJugador jugador) void
-        +difundir(String codigoSala, List~String~ lineas) void
+        +difundir(String codigoSala, List lineas) void
         +conectados(String codigoSala) int
     }
 
@@ -925,16 +916,16 @@ classDiagram
 
     class Main {
         -int ventanas
-        +main(List~String~ args) void
+        +main(List args) void
         +abrirVentanaJugador() VentanaJuego
     }
 
     class MainServidor {
-        +main(List~String~ args) void
+        +main(List args) void
     }
 
     class ParchisPinGoApplication {
-        +main(List~String~ args) void
+        +main(List args) void
         +conexion() Connection
         +authModel(Connection c) IAuthModel
         +inicioModel(Connection c) IInicioModel
@@ -964,7 +955,6 @@ classDiagram
 ---
 
 ### 5.3 Clases del Componente de Negocio
-Archivo fuente individual: [`diagramas_mermaid/05c_diagrama_clases_negocio.txt`](./diagramas_mermaid/05c_diagrama_clases_negocio.txt)
 
 ```mermaid
 classDiagram
@@ -1133,11 +1123,13 @@ classDiagram
     }
 
     class Connection {
-        <<Datos>>
+        +getInstancia() Connection
+        +notificar(EventoSala evento) void
     }
 
     class ClienteRed {
-        <<Datos>>
+        +conectar(String ip, int puerto, Usuario usuario) void
+        +pedir(String comando) String
     }
 
     IAuthModel <|.. FireBaseAuthModel
@@ -1164,12 +1156,10 @@ classDiagram
 ---
 
 ### 5.4 Clases del Componente de Datos
-Archivo fuente individual: [`diagramas_mermaid/05d_diagrama_clases_datos.txt`](./diagramas_mermaid/05d_diagrama_clases_datos.txt)
 
 ```mermaid
 classDiagram
     class Connection {
-        <<final>>
         -Connection INSTANCIA
         -boolean conectado
         -Map usuarios
@@ -1217,8 +1207,8 @@ classDiagram
         +cerrar() void
         -enviarYEsperar(String comando) String
         -escuchar(Scanner entrada) void
-        -aplicarSala(List~String~ campos) void
-        -aplicarPartida(List~String~ campos) void
+        -aplicarSala(List campos) void
+        -aplicarPartida(List campos) void
         -avisarEvento(Tipo tipo, String texto) void
         +getJugador(String id) Jugador
         +getJugadorLocal() Jugador
@@ -1233,15 +1223,15 @@ classDiagram
     }
 
     class Usuario {
-        <<Dominio>>
+        +getEmail() String
     }
 
     class Sala {
-        <<Dominio>>
+        +getCodigoSala() String
     }
 
     class Partida {
-        <<Dominio>>
+        +getIdPartida() String
     }
 
     class ServidorListener {
@@ -1250,11 +1240,11 @@ classDiagram
     }
 
     class EventoSala {
-        <<Dominio>>
+        +getTipo() Tipo
     }
 
     class Protocolo {
-        <<Dominio>>
+        +limpiar(String texto) String
     }
 
     Connection o-- Usuario : almacena
@@ -1272,7 +1262,6 @@ classDiagram
 ---
 
 ### 5.5 Clases del Componente de Dominio
-Archivo fuente individual: [`diagramas_mermaid/05e_diagrama_clases_dominio.txt`](./diagramas_mermaid/05e_diagrama_clases_dominio.txt)
 
 ```mermaid
 classDiagram
@@ -1437,7 +1426,7 @@ classDiagram
         +siguienteTurno() Jugador
         +finalizar(Jugador ganador) void
         +abandonarPartida(String idJugador) void
-        +restaurar(EstadoPartida est, Jugador gan, int ultVal, int tiros, List~String~ evs, int totEvs) void
+        +restaurar(EstadoPartida est, Jugador gan, int ultVal, int tiros, List evs, int totEvs) void
         +agregarEvento(String evento) void
     }
 
@@ -1452,7 +1441,7 @@ classDiagram
         +asignarPrimerTurno(Map resultados) void
         +registrarTiro(int valor) void
         +siguiente() Jugador
-        +restaurar(int num, Jugador enTurno, List~Jugador~ orden, int val, int seg, int ult) void
+        +restaurar(int num, Jugador enTurno, List orden, int val, int seg, int ult) void
         +hayMovimientoPendiente() boolean
     }
 
@@ -1474,7 +1463,7 @@ classDiagram
         +esSalida(int casilla) boolean
         +esSeguro(int casilla) boolean
         +getCasilla(int posicion) Casilla
-        +actualizarPosiciones(List~Jugador~ jugadores) void
+        +actualizarPosiciones(List jugadores) void
     }
 
     class Casilla {
@@ -1547,7 +1536,6 @@ classDiagram
     }
 
     class Protocolo {
-        <<final>>
         +int PUERTO
         +String SEPARADOR
         +limpiar(String texto) String
@@ -1602,28 +1590,26 @@ classDiagram
 
 ## 6. Diagrama de Secuencia: Envio de un Dato desde un Jugador hasta los Demas
 
-Archivo fuente individual: [`diagramas_mermaid/06_diagrama_secuencia_jugador_a_demas.txt`](./diagramas_mermaid/06_diagrama_secuencia_jugador_a_demas.txt)
-
 Este diagrama detalla la comunicacion intercomponencial completa cuando el **Jugador A (en turno)** ejecuta un movimiento de ficha y el cambio de estado se propaga de forma autoritativa hasta las vistas de los **Demas Jugadores (B, C y D)**.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor JA as Jugador A (En Turno)
-    participant PresA as Presentacion Cliente A (TableroView / TurnoController)
-    participant NegA as Negocio Cliente A (RedTurnoModel : ITurnoModel)
+    actor JA as Jugador A en Turno
+    participant PresA as Presentacion Cliente A (TableroView y TurnoController)
+    participant NegA as Negocio Cliente A (RedTurnoModel)
     participant DatA as Datos Cliente A (ClienteRed Socket)
-    participant PresSrv as Presentacion Servidor TCP (AtiendeJugador / SalasEnRed)
-    participant NegSrv as Negocio Servidor (ServidorPartidaModel / ServidorTurnoModel)
-    participant DomSrv as Dominio (ReglasJuego / Partida / Protocolo)
-    participant DatB as Datos Demas Jugadores (ClienteRed / Connection)
-    participant PresB as Presentacion Demas Jugadores (TurnoController / TableroView)
-    actor JB as Demas Jugadores (B, C, D)
+    participant PresSrv as Presentacion Servidor TCP (AtiendeJugador y SalasEnRed)
+    participant NegSrv as Negocio Servidor (ServidorPartidaModel y ServidorTurnoModel)
+    participant DomSrv as Dominio (ReglasJuego, Partida y Protocolo)
+    participant DatB as Datos Demas Jugadores (ClienteRed y Connection)
+    participant PresB as Presentacion Demas Jugadores (TurnoController y TableroView)
+    actor JB as Demas Jugadores B, C y D
 
     JA->>PresA: Selecciona ficha a mover en TableroView
     PresA->>NegA: moverFicha(ficha, valorDado)
-    NegA->>DatA: pedir("MOVER idFicha valorDado")
-    DatA->>PresSrv: TCP println("MOVER idFicha valorDado") [Puerto 5050]
+    NegA->>DatA: pedir(MOVER idFicha valorDado)
+    DatA->>PresSrv: TCP println(MOVER idFicha valorDado) en Puerto 5050
 
     PresSrv->>NegSrv: crearTurnoModel(partida).moverFicha(ficha, valor)
     NegSrv->>DomSrv: validarMovimiento(), casillaDestino(), fichaCapturada(), formaBloqueo()
@@ -1633,20 +1619,20 @@ sequenceDiagram
     NegSrv-->>PresSrv: ResultadoMovimiento
 
     PresSrv->>DomSrv: Protocolo.partida(partida) y Protocolo.evento(MOVIMIENTO_REALIZADO, msg)
-    DomSrv-->>PresSrv: Tramas "PARTIDA|..." y "EVENTO|MOVIMIENTO_REALIZADO|..."
+    DomSrv-->>PresSrv: Tramas serializadas PARTIDA y EVENTO
 
-    par Difusion Push a todos los clientes de la sala (SalasEnRed.difundir)
-        PresSrv->>DatB: TCP println("PARTIDA|...") y println("EVENTO|MOVIMIENTO_REALIZADO|...")
-        DatB->>DatB: Hilo LectorServidor ejecuta aplicarPartida() (actualiza copia Dominio)
-        DatB->>DatB: avisarEvento() -> Connection.notificar(EventoSala)
-        DatB->>PresB: Executor Swing -> eventoSala(EventoSala)
+    par Difusion Push a todos los clientes de la sala con SalasEnRed.difundir
+        PresSrv->>DatB: TCP println(PARTIDA) y println(EVENTO MOVIMIENTO_REALIZADO)
+        DatB->>DatB: Hilo LectorServidor ejecuta aplicarPartida() sobre copia Dominio
+        DatB->>DatB: avisarEvento() invoca Connection.notificar(EventoSala)
+        DatB->>PresB: Executor Swing despacha eventoSala(EventoSala)
         PresB->>PresB: mostrarMensaje(msg) y actualizarTablero(tablero)
         PresB-->>JB: Renderiza y anima el movimiento en pantalla en tiempo real
     and Respuesta directa de confirmacion al Jugador A
-        PresSrv-->>DatA: TCP println("OK MOVER captura bloqueo meta extra desde")
+        PresSrv-->>DatA: TCP println(OK MOVER captura bloqueo meta extra desde)
         DatA-->>NegA: Cadena de respuesta desencolada de BlockingQueue
         NegA-->>PresA: ResultadoMovimiento
-        PresA-->>JA: Actualiza tablero local y verifica fin de turno / tiro extra
+        PresA-->>JA: Actualiza tablero local y verifica fin de turno o tiro extra
     end
 ```
 
@@ -1662,7 +1648,6 @@ sequenceDiagram
 ## 7. Diagramas de Secuencia del Flujo Principal de cada Componente
 
 ### 7.1 Flujo Principal del Componente de Presentacion
-Archivo fuente individual: [`diagramas_mermaid/07a_diagrama_secuencia_flujo_presentacion.txt`](./diagramas_mermaid/07a_diagrama_secuencia_flujo_presentacion.txt)
 
 Representa la orquestacion MVC de vistas y controladores durante una sesion completa de usuario (autenticacion, configuracion de sala, solicitud de inicio, apertura del tablero y ejecucion del turno) consumiendo exclusivamente contratos `I...Model`.
 
@@ -1672,14 +1657,14 @@ sequenceDiagram
     actor Jugador
     participant LoginV as LoginView
     participant AuthC as AuthController
-    participant ConfigV as InicioView / ConfigurarPartidaView
+    participant ConfigV as InicioView y ConfigurarPartidaView
     participant InicioC as InicioController
-    participant SalaV as SalaEsperaView / ConfirmarInicioView
+    participant SalaV as SalaEsperaView y ConfirmarInicioView
     participant SolicC as SolicitarInicioController
     participant InicPartC as IniciarPartidaController
     participant TabV as TableroView
     participant TurnoC as TurnoController
-    participant INeg as Interfaces Negocio (IAuth / IInicio / IPartida / ISinc / ITurno)
+    participant INeg as Interfaces Negocio I...Model
 
     Jugador->>LoginV: Ingresa correo, password y pulsa Iniciar Sesion
     LoginV->>AuthC: manejarLogin()
@@ -1700,7 +1685,7 @@ sequenceDiagram
     SalaV->>SolicC: confirmarSolicitudInicio()
     SolicC->>INeg: ISincronizacionModel.notificar(SOLICITUD_INICIO)
     Note over SolicC,SalaV: Todos los jugadores confirman LISTO
-    SolicC->>InicPartC: lanzarPartida() -> manejarIniciarPartida()
+    SolicC->>InicPartC: lanzarPartida() invoca manejarIniciarPartida()
     InicPartC->>INeg: IPartidaModel.validarRequisitosInicio(), crearPartida(), sortearPrimerTurno()
     InicPartC->>INeg: IPartidaModel.notificarInicio(partida)
     INeg-->>SolicC: eventoSala(PARTIDA_INICIADA)
@@ -1716,14 +1701,13 @@ sequenceDiagram
     TabV->>TurnoC: manejarSeleccionFicha()
     TurnoC->>INeg: ITurnoModel.moverFicha(ficha, valorDado)
     INeg-->>TurnoC: ResultadoMovimiento
-    TurnoC->>INeg: verificarGanador() / tieneTiroExtra() / pasarTurno()
+    TurnoC->>INeg: verificarGanador(), tieneTiroExtra() o pasarTurno()
     TurnoC->>TabV: actualizarTablero() y resaltarTurno()
 ```
 
 ---
 
 ### 7.2 Flujo Principal del Componente de Negocio
-Archivo fuente individual: [`diagramas_mermaid/07b_diagrama_secuencia_flujo_negocio.txt`](./diagramas_mermaid/07b_diagrama_secuencia_flujo_negocio.txt)
 
 Representa la coordinacion de casos de uso dentro de los modelos de negocio (`FireBaseAuthModel`, `RedInicioModel`, `ServidorSincronizacionModel`, `ServidorPartidaModel` y `ServidorTurnoModel`), incluyendo el algoritmo de sorteo con desempate, validacion de tres seises consecutivos y sincronizacion de eventos.
 
@@ -1737,7 +1721,7 @@ sequenceDiagram
     participant TurnoM as ServidorTurnoModel
     participant SincM as ServidorSincronizacionModel
     participant Datos as Capa Datos (Connection)
-    participant Dom as Capa Dominio (Sala / Partida / Turno / ReglasJuego)
+    participant Dom as Capa Dominio (Sala, Partida, Turno y ReglasJuego)
 
     Client->>AuthM: validarCredenciales(email, password)
     AuthM->>Datos: buscarUsuario(email)
@@ -1770,7 +1754,7 @@ sequenceDiagram
 
     Client->>TurnoM: lanzarDado()
     TurnoM->>Dom: partida.lanzarDado() y turno.registrarTiro(valor)
-    TurnoM->>Dom: reglas.pierdeTurnoPorSeises() / obtenerFichasMovibles()
+    TurnoM->>Dom: reglas.pierdeTurnoPorSeises() y obtenerFichasMovibles()
     TurnoM->>Datos: notificar(EventoSala DADO_LANZADO)
     TurnoM-->>Client: valor
 
@@ -1794,9 +1778,8 @@ sequenceDiagram
 ---
 
 ### 7.3 Flujo Principal del Componente de Datos
-Archivo fuente individual: [`diagramas_mermaid/07c_diagrama_secuencia_flujo_datos.txt`](./diagramas_mermaid/07c_diagrama_secuencia_flujo_datos.txt)
 
-Representa la gestion concurrente de `Connection` y el protocolo de doble hilo de `ClienteRed` (peticiones bloqueantes con timeout mediante `BlockingQueue` frente a recepcion asincrona continua de tramas `SALA|`, `PARTIDA|` y `EVENTO|` en `LectorServidor`).
+Representa la gestion concurrente de `Connection` y el protocolo de doble hilo de `ClienteRed` (peticiones bloqueantes con timeout mediante `BlockingQueue` frente a recepcion asincrona continua de tramas `SALA`, `PARTIDA` y `EVENTO` en `LectorServidor`).
 
 ```mermaid
 sequenceDiagram
@@ -1804,43 +1787,43 @@ sequenceDiagram
     participant Neg as Capa de Negocio
     participant CliRed as ClienteRed (datos.red)
     participant HiloLector as Hilo LectorServidor (ClienteRed.escuchar)
-    participant Sock as Socket TCP (:5050)
+    participant Sock as Socket TCP Puerto 5050
     participant Conn as Connection Singleton (datos)
     participant Listener as Suscriptores (ServidorListener)
 
-    Neg->>Conn: guardarUsuario(u) / guardarSala(sala)
-    Conn->>Conn: Almacena en ConcurrentHashMap (usuarios, salas)
+    Neg->>Conn: guardarUsuario(u) y guardarSala(sala)
+    Conn->>Conn: Almacena en ConcurrentHashMap (usuarios y salas)
     Neg->>Conn: suscribir(codigoSala, listener)
     Conn->>Conn: Registra en CopyOnWriteArrayList de suscriptores
 
     Neg->>CliRed: conectar(ip, puerto, usuario)
     CliRed->>Sock: connect(InetSocketAddress, 3000ms)
-    CliRed->>HiloLector: Thread.start() -> escuchar(Scanner)
-    CliRed->>CliRed: pedir("ENTRAR nombre avatar")
-    CliRed->>Sock: salida.println("ENTRAR nombre avatar")
-    Sock-->>HiloLector: Recibe linea "OK ENTRAR J1"
-    HiloLector->>CliRed: respuestas.add("OK ENTRAR J1") [BlockingQueue]
-    CliRed-->>Neg: idJugadorLocal = "J1"
+    CliRed->>HiloLector: Thread.start() ejecuta escuchar(Scanner)
+    CliRed->>CliRed: pedir(ENTRAR nombre avatar)
+    CliRed->>Sock: salida.println(ENTRAR nombre avatar)
+    Sock-->>HiloLector: Recibe linea OK ENTRAR J1
+    HiloLector->>CliRed: respuestas.add(OK ENTRAR J1) en BlockingQueue
+    CliRed-->>Neg: idJugadorLocal igual a J1
 
     loop Mientras el servidor envie lineas por el Socket TCP
         Sock-->>HiloLector: nextLine() desde el servidor
-        alt Respuesta a comando (OK o ERROR)
+        alt Respuesta a comando OK o ERROR
             HiloLector->>CliRed: respuestas.add(linea)
             Note over CliRed: Desbloquea poll() en enviarYEsperar()
-        else Difusion de estado de sala (SALA|...)
+        else Difusion de estado de sala SALA
             HiloLector->>CliRed: aplicarSala(campos)
             CliRed->>CliRed: Reconstruye ConfiguracionPartida, Sala y Jugadores locales
             CliRed-->>Neg: entregaEventos.execute(alCambiarSala)
-        else Difusion de estado de partida (PARTIDA|...)
+        else Difusion de estado de partida PARTIDA
             HiloLector->>CliRed: aplicarPartida(campos)
             CliRed->>CliRed: Actualiza progresos de Fichas, Turno.restaurar() y Partida.restaurar()
             opt Primera vez que llega la partida
                 CliRed-->>Neg: entregaEventos.execute(alIniciarPartida)
             end
-        else Difusion de evento de juego (EVENTO|tipo|texto)
+        else Difusion de evento de juego EVENTO
             HiloLector->>CliRed: avisarEvento(tipo, texto)
             CliRed->>Conn: Connection.getInstancia().notificar(new EventoSala(tipo, sala, texto))
-            Conn->>Listener: entregaEventos.execute(() -> listener.eventoSala(evento))
+            Conn->>Listener: entregaEventos.execute(listener.eventoSala)
         end
     end
 ```
@@ -1848,77 +1831,50 @@ sequenceDiagram
 ---
 
 ### 7.4 Flujo Principal del Componente de Dominio
-Archivo fuente individual: [`diagramas_mermaid/07d_diagrama_secuencia_flujo_dominio.txt`](./diagramas_mermaid/07d_diagrama_secuencia_flujo_dominio.txt)
 
 Representa la interaccion pura entre entidades del Parchis: registro de jugadores y sus 4 fichas en `BASE`, confirmacion de `SolicitudInicio`, inicializacion de las 52 casillas del `Tablero`, ordenamiento horario de `Turno`, evaluacion matematica en `ReglasJuego` (salida con `5`, bloqueos, capturas en casillas no seguras y llegada exacta a `META` en progreso `56`) y serializacion en `Protocolo`.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Sala as Sala / SolicitudInicio
-    participant Jug as Jugador (Admin / Invitado)
+    participant Sala as Sala y SolicitudInicio
+    participant Jug as Jugador (Admin o Invitado)
     participant Part as Partida
-    participant Turno as Turno / Dado
+    participant Turno as Turno y Dado
     participant Reglas as ReglasJuego
-    participant Tab as Tablero / Casilla
+    participant Tab as Tablero y Casilla
     participant Ficha as Ficha
     participant Prot as Protocolo
 
     Sala->>Jug: agregarJugador(anfitrion) y agregarJugador(invitado)
-    Jug->>Ficha: setColor(color) -> crea 4 Fichas en estado BASE (progreso -1)
-    Sala->>Sala: crearSolicitudInicio(timeout) -> EstadoSala.INICIO_SOLICITADO
-    Sala->>Jug: registrarRespuesta(LISTO) -> estanTodosListos() = true
+    Jug->>Ficha: setColor(color) crea 4 Fichas en estado BASE con progreso -1
+    Sala->>Sala: crearSolicitudInicio(timeout) cambia a EstadoSala.INICIO_SOLICITADO
+    Sala->>Jug: registrarRespuesta(LISTO) confirma estanTodosListos() en true
 
-    Reglas->>Sala: validarRequisitosInicio(sala) [minimo 2, conectados y listos]
-    Part->>Sala: Partida.crear(sala) e iniciar() -> EstadoPartida.EN_CURSO
+    Reglas->>Sala: validarRequisitosInicio(sala) verifica minimo 2, conectados y listos
+    Part->>Sala: Partida.crear(sala) e iniciar() cambia a EstadoPartida.EN_CURSO
     Part->>Tab: Inicializa 52 Casillas (SALIDA, SEGURO, NORMAL)
     Turno->>Turno: asignarPrimerTurno(resultadosSorteo) en sentido horario
 
-    Part->>Turno: lanzarDado() -> Dado.lanzar()
-    Turno->>Turno: registrarTiro(valor) [incrementa tirosSeguidos si valor == 6]
+    Part->>Turno: lanzarDado() invoca Dado.lanzar()
+    Turno->>Turno: registrarTiro(valor) incrementa tirosSeguidos si valor es 6
 
     Reglas->>Tab: calcularDestino(ficha, valor)
-    alt Ficha en BASE y valor == 5
+    alt Ficha en BASE y valor igual a 5
         Reglas->>Tab: Verifica si cabe o captura en casillaSalida(color)
-        Ficha->>Ficha: salirDeBase() -> moverA(0) [estado RECORRIDO]
+        Ficha->>Ficha: salirDeBase() ejecuta moverA(0) en estado RECORRIDO
     else Ficha en RECORRIDO o PASILLO
-        Reglas->>Tab: Verifica ausencia de bloqueos en ruta y tiro exacto a META (56)
+        Reglas->>Tab: Verifica ausencia de bloqueos en ruta y tiro exacto a META 56
         Reglas->>Tab: Evalua fichaCapturada(destino, ficha) y formaBloqueo(destino, ficha)
         opt Hay captura en casilla no segura o salida
-            Reglas->>Ficha: rival.regresarABase() [progreso -1, posicion 0]
+            Reglas->>Ficha: rival.regresarABase() a progreso -1 y posicion 0
         end
-        Ficha->>Ficha: avanzar(valor) -> moverA(progreso + valor)
-        opt Ficha alcanza PROGRESO_META (56)
+        Ficha->>Ficha: avanzar(valor) ejecuta moverA(progreso mas valor)
+        opt Ficha alcanza PROGRESO_META 56
             Jug->>Jug: incrementarFichasEnMeta()
         end
     end
 
-    Tab->>Tab: actualizarPosiciones(jugadores) -> recoloca Fichas en Casillas 1..52
-    Prot->>Part: Protocolo.partida(partida) -> genera linea serializada PARTIDA|...
+    Tab->>Tab: actualizarPosiciones(jugadores) recoloca Fichas en Casillas 1 a 52
+    Prot->>Part: Protocolo.partida(partida) genera trama serializada PARTIDA
 ```
-
----
-
-## Anexo: Indice de Archivos Mermaid Individuales
-
-Todos los diagramas se encuentran disponibles individualmente en formato `.txt` con sintaxis Mermaid pura (listos para importarse directamente en *Mermaid Live Editor*, *Draw.io* o *IntelliJ IDEA*) dentro de [`diagramas_mermaid/`](./diagramas_mermaid):
-
-| Codigo | Archivo Fuente (`.txt`) | Vista Arquitectonica |
-|---|---|---|
-| **01** | [`01_diagrama_conceptual.txt`](./diagramas_mermaid/01_diagrama_conceptual.txt) | Diagrama conceptual de la solucion y estilo en capas |
-| **02** | [`02_diagrama_despliegue.txt`](./diagramas_mermaid/02_diagrama_despliegue.txt) | Diagrama de despliegue fisico, protocolos y requerimientos |
-| **03** | [`03_diagrama_componentes.txt`](./diagramas_mermaid/03_diagrama_componentes.txt) | Diagrama de componentes, contratos `I...Model` y paquetes |
-| **04a** | [`04a_diagrama_paquetes_presentacion.txt`](./diagramas_mermaid/04a_diagrama_paquetes_presentacion.txt) | Diagrama de paquetes — Componente de Presentacion |
-| **04b** | [`04b_diagrama_paquetes_negocio.txt`](./diagramas_mermaid/04b_diagrama_paquetes_negocio.txt) | Diagrama de paquetes — Componente de Negocio |
-| **04c** | [`04c_diagrama_paquetes_datos.txt`](./diagramas_mermaid/04c_diagrama_paquetes_datos.txt) | Diagrama de paquetes — Componente de Datos |
-| **04d** | [`04d_diagrama_paquetes_dominio.txt`](./diagramas_mermaid/04d_diagrama_paquetes_dominio.txt) | Diagrama de paquetes — Componente de Dominio |
-| **05a** | [`05a_diagrama_clases_presentacion_swing_mvc.txt`](./diagramas_mermaid/05a_diagrama_clases_presentacion_swing_mvc.txt) | Diagrama de clases — Presentacion Escritorio Swing MVC |
-| **05b** | [`05b_diagrama_clases_presentacion_red_y_web.txt`](./diagramas_mermaid/05b_diagrama_clases_presentacion_red_y_web.txt) | Diagrama de clases — Presentacion Red TCP, Web REST y Arranque |
-| **05c** | [`05c_diagrama_clases_negocio.txt`](./diagramas_mermaid/05c_diagrama_clases_negocio.txt) | Diagrama de clases — Componente de Negocio |
-| **05d** | [`05d_diagrama_clases_datos.txt`](./diagramas_mermaid/05d_diagrama_clases_datos.txt) | Diagrama de clases — Componente de Datos |
-| **05e** | [`05e_diagrama_clases_dominio.txt`](./diagramas_mermaid/05e_diagrama_clases_dominio.txt) | Diagrama de clases — Componente de Dominio |
-| **06** | [`06_diagrama_secuencia_jugador_a_demas.txt`](./diagramas_mermaid/06_diagrama_secuencia_jugador_a_demas.txt) | Diagrama de secuencia — Envio de un dato desde un jugador a los demas |
-| **07a** | [`07a_diagrama_secuencia_flujo_presentacion.txt`](./diagramas_mermaid/07a_diagrama_secuencia_flujo_presentacion.txt) | Diagrama de secuencia — Flujo principal de Presentacion |
-| **07b** | [`07b_diagrama_secuencia_flujo_negocio.txt`](./diagramas_mermaid/07b_diagrama_secuencia_flujo_negocio.txt) | Diagrama de secuencia — Flujo principal de Negocio |
-| **07c** | [`07c_diagrama_secuencia_flujo_datos.txt`](./diagramas_mermaid/07c_diagrama_secuencia_flujo_datos.txt) | Diagrama de secuencia — Flujo principal de Datos |
-| **07d** | [`07d_diagrama_secuencia_flujo_dominio.txt`](./diagramas_mermaid/07d_diagrama_secuencia_flujo_dominio.txt) | Diagrama de secuencia — Flujo principal de Dominio |
