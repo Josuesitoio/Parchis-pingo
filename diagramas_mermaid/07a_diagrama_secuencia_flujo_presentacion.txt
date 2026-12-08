@@ -1,0 +1,53 @@
+%% Diagrama de Secuencia - Flujo Principal del Componente de Presentacion
+%% Patron MVC en Escritorio Swing consumiendo unicamente interfaces I...Model
+sequenceDiagram
+    autonumber
+    actor Jugador
+    participant LoginV as LoginView
+    participant AuthC as AuthController
+    participant ConfigV as InicioView / ConfigurarPartidaView
+    participant InicioC as InicioController
+    participant SalaV as SalaEsperaView / ConfirmarInicioView
+    participant SolicC as SolicitarInicioController
+    participant InicPartC as IniciarPartidaController
+    participant TabV as TableroView
+    participant TurnoC as TurnoController
+    participant INeg as Interfaces Negocio (IAuth / IInicio / IPartida / ISinc / ITurno)
+
+    Jugador->>LoginV: Ingresa correo, password y pulsa Iniciar Sesion
+    LoginV->>AuthC: manejarLogin()
+    AuthC->>INeg: IAuthModel.validarCredenciales(email, password)
+    INeg-->>AuthC: true y Usuario autenticado
+    AuthC->>InicioC: ventana.setUsuario(u) e iniciar()
+    InicioC->>ConfigV: mostrarMenu(usuario)
+
+    Jugador->>ConfigV: Configura partida y pulsa Crear Sala
+    ConfigV->>InicioC: manejarConfiguracionPartida()
+    InicioC->>INeg: IInicioModel.generarCodigoSala() y crearSala(config)
+    INeg-->>InicioC: Sala creada
+    InicioC->>SolicC: ventana.entrarSala(sala, anfitrion)
+    SolicC->>INeg: ISincronizacionModel.suscribir(codigoSala, this)
+    SolicC->>SalaV: mostrarSala(sala, anfitrion)
+
+    Jugador->>SalaV: Anfitrion pulsa Iniciar Juego y confirma
+    SalaV->>SolicC: confirmarSolicitudInicio()
+    SolicC->>INeg: ISincronizacionModel.notificar(SOLICITUD_INICIO)
+    Note over SolicC,SalaV: Todos los jugadores confirman LISTO
+    SolicC->>InicPartC: lanzarPartida() -> manejarIniciarPartida()
+    InicPartC->>INeg: IPartidaModel.validarRequisitosInicio(), crearPartida(), sortearPrimerTurno()
+    InicPartC->>INeg: IPartidaModel.notificarInicio(partida)
+    INeg-->>SolicC: eventoSala(PARTIDA_INICIADA)
+    SolicC->>InicPartC: manejarPartidaIniciada(partida)
+    InicPartC->>TabV: mostrarTablero(partida) y mostrarSorteoTurnos()
+    InicPartC->>TurnoC: setPartida(partida, turnoModel) y actualizarTablero()
+
+    Jugador->>TabV: Clic en Lanzar Dado y clic en Ficha resaltada
+    TabV->>TurnoC: manejarLanzarDado()
+    TurnoC->>INeg: ITurnoModel.lanzarDado() y obtenerFichasMovibles()
+    INeg-->>TurnoC: valorDado y lista de fichas movibles
+    TurnoC->>TabV: mostrarValorDado() y resaltarFichasMovibles()
+    TabV->>TurnoC: manejarSeleccionFicha()
+    TurnoC->>INeg: ITurnoModel.moverFicha(ficha, valorDado)
+    INeg-->>TurnoC: ResultadoMovimiento
+    TurnoC->>INeg: verificarGanador() / tieneTiroExtra() / pasarTurno()
+    TurnoC->>TabV: actualizarTablero() y resaltarTurno()

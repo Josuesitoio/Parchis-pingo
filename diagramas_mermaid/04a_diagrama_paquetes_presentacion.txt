@@ -1,0 +1,52 @@
+%% Diagrama de Paquetes - Componente de Presentacion
+%% Paquete base: mx.edu.itson.parchis_pingo.presentacion
+flowchart TB
+    subgraph CompPresentacion["Componente de Presentacion (mx.edu.itson.parchis_pingo.presentacion)"]
+        direction TB
+
+        subgraph PkgControlador["<<package>> presentacion.controlador"]
+            CList["Clases Controladoras Swing MVC:<br/>- AuthController (CU2)<br/>- InicioController (CU1)<br/>- UnirsePartidaController (CU4)<br/>- SolicitarInicioController (CU4/CU5)<br/>- IniciarPartidaController (CU3)<br/>- TurnoController (CU6)<br/>- RedController (Sockets Cliente)"]
+        end
+
+        subgraph PkgVista["<<package>> presentacion.vista"]
+            VList["Pantallas, Dialogos e Infraestructura Swing:<br/>- VentanaJuego (JFrame contenedor), Estilo<br/>- LoginView, RegistroView, RecuperarContrasenaView, RestablecerContrasenaView<br/>- InicioView, ConfigurarPartidaView, IngresarCodigoView, JugarEnRedView<br/>- SalaEsperaView, ConfirmarInicioView, EstadoSolicitudInicioView, SalaIncompletaView<br/>- TableroView (Tablero 15x15 y animaciones)"]
+        end
+
+        subgraph PkgRed["<<package>> presentacion.red"]
+            RList["Servidor TCP Multihilo:<br/>- ServidorParchis (ServerSocket :5050)<br/>- AtiendeJugador (Runnable por cliente)<br/>- SalasEnRed (Difusion sincronizada por sala)"]
+        end
+
+        subgraph PkgWeb["<<package>> presentacion.web + resources/static"]
+            WList["Presentacion Web REST y SPA:<br/>- GameApiController (@RestController /api)<br/>- static/index.html, static/css/style.css, static/js/app.js"]
+        end
+    end
+
+    subgraph Externos["Paquetes Requeridos de Capas Inferiores"]
+        direction LR
+        ExtNeg["<<package>> negocio<br/>(Solo interfaces I...Model)"]
+        ExtDomEnt["<<package>> dominio.entidades"]
+        ExtDomEnum["<<package>> dominio.enums"]
+        ExtDomEvt["<<package>> dominio.eventos"]
+        ExtDomProt["<<package>> dominio.protocolo"]
+    end
+
+    PkgControlador <-->|"import / navegacion"| PkgVista
+    PkgControlador -.->|"import I...Model"| ExtNeg
+    PkgControlador -.->|"import"| ExtDomEnt
+    PkgControlador -.->|"import"| ExtDomEnum
+    PkgControlador -.->|"import"| ExtDomEvt
+
+    PkgVista -.->|"import ISincronizacionModel"| ExtNeg
+    PkgVista -.->|"import"| ExtDomEnt
+    PkgVista -.->|"import"| ExtDomEnum
+    PkgVista -.->|"import Protocolo.PUERTO"| ExtDomProt
+
+    PkgRed -.->|"import IInicioModel, IPartidaModel"| ExtNeg
+    PkgRed -.->|"import"| ExtDomEnt
+    PkgRed -.->|"import"| ExtDomEnum
+    PkgRed -.->|"import"| ExtDomEvt
+    PkgRed -.->|"import Protocolo"| ExtDomProt
+
+    PkgWeb -.->|"import IAuthModel, IInicioModel, IPartidaModel, ITurnoModel"| ExtNeg
+    PkgWeb -.->|"import"| ExtDomEnt
+    PkgWeb -.->|"import"| ExtDomEnum

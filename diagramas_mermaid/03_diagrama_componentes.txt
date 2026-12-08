@@ -1,0 +1,73 @@
+%% Diagrama de Componentes - Parchis Pin-Go
+%% Refleja los componentes del estilo en Capas, sus interfaces provistas/requeridas y paquetes
+flowchart TB
+    subgraph CompArranque["<<component>> Ensamblador / Raiz de Composicion"]
+        PkgRoot["Paquete: mx.edu.itson.parchis_pingo<br/>(Main, MainServidor, ParchisPinGoApplication)"]
+    end
+
+    subgraph CompPresentacion["<<component>> Componente de Presentacion"]
+        direction LR
+        SubSwing["<<subcomponent>> Presentacion Escritorio MVC<br/>Paquetes:<br/>- presentacion.vista<br/>- presentacion.controlador"]
+        SubRedSrv["<<subcomponent>> Presentacion Servidor Sockets<br/>Paquete:<br/>- presentacion.red"]
+        SubWeb["<<subcomponent>> Presentacion Web REST/SPA<br/>Paquetes:<br/>- presentacion.web<br/>- resources.static (html/css/js)"]
+    end
+
+    subgraph InterfacesNegocio["Interfaces Provistas por Negocio (Contratos de Capa)"]
+        direction LR
+        IAuth(("IAuthModel"))
+        IInicio(("IInicioModel"))
+        IPartida(("IPartidaModel"))
+        ISinc(("ISincronizacionModel"))
+        ITurno(("ITurnoModel"))
+        IRed(("IJuegoEnRedModel"))
+    end
+
+    subgraph CompNegocio["<<component>> Componente de Negocio"]
+        PkgNegocio["Paquete: mx.edu.itson.parchis_pingo.negocio<br/>Implementaciones Servidor/Local:<br/>- FireBaseAuthModel, RedInicioModel, ServidorPartidaModel,<br/>  ServidorSincronizacionModel, ServidorTurnoModel<br/>Implementaciones Cliente TCP:<br/>- RedJuegoModel, RedTurnoModel"]
+    end
+
+    subgraph CompDatos["<<component>> Componente de Datos"]
+        direction LR
+        SubDatosMem["Almacen y Pub/Sub en Memoria<br/>Paquete: datos<br/>(Connection)"]
+        SubDatosRed["Cliente Socket TCP<br/>Paquete: datos.red<br/>(ClienteRed)"]
+    end
+
+    subgraph CompDominio["<<component>> Componente de Dominio"]
+        PkgDominio["Paquetes:<br/>- dominio.entidades<br/>- dominio.enums<br/>- dominio.eventos (EventoSala, ServidorListener)<br/>- dominio.protocolo (Protocolo)"]
+    end
+
+    CompArranque -.->|"Instancia y conecta"| CompPresentacion
+    CompArranque -.->|"Instancia"| CompNegocio
+    CompArranque -.->|"Obtiene"| CompDatos
+
+    SubSwing -->|"Usa"| IAuth
+    SubSwing -->|"Usa"| IInicio
+    SubSwing -->|"Usa"| IPartida
+    SubSwing -->|"Usa"| ISinc
+    SubSwing -->|"Usa"| ITurno
+    SubSwing -->|"Usa"| IRed
+
+    SubRedSrv -->|"Usa"| IInicio
+    SubRedSrv -->|"Usa"| IPartida
+    SubRedSrv -->|"Usa"| ITurno
+
+    SubWeb -->|"Usa"| IAuth
+    SubWeb -->|"Usa"| IInicio
+    SubWeb -->|"Usa"| IPartida
+    SubWeb -->|"Usa"| ITurno
+
+    IAuth --- PkgNegocio
+    IInicio --- PkgNegocio
+    IPartida --- PkgNegocio
+    ISinc --- PkgNegocio
+    ITurno --- PkgNegocio
+    IRed --- PkgNegocio
+
+    PkgNegocio -->|"Consulta/Guarda/Notifica"| SubDatosMem
+    PkgNegocio -->|"Envia comandos TCP"| SubDatosRed
+    SubDatosRed <-->|"TCP Puerto 5050 (Protocolo)"| SubRedSrv
+    SubDatosRed -->|"Notifica EventoSala"| SubDatosMem
+
+    CompPresentacion -->|"Usa tipos y protocolo"| CompDominio
+    CompNegocio -->|"Ejecuta reglas sobre entidades"| CompDominio
+    CompDatos -->|"Persiste y reconstruye entidades"| CompDominio

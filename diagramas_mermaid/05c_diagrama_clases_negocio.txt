@@ -1,0 +1,194 @@
+%% Diagrama de Clases - Componente de Negocio
+%% Paquete: mx.edu.itson.parchis_pingo.negocio
+classDiagram
+    class IAuthModel {
+        <<interface>>
+        +validarCredenciales(String email, String password) boolean
+        +enviarCodigoRecuperacion(String email) boolean
+        +restablecerContrasena(String email, String codigo, String nuevaPassword) boolean
+        +verificarDisponibilidad(String email) boolean
+        +crearPerfil(Usuario usuario) boolean
+        +obtenerUsuario(String email) Usuario
+        +getUltimoCodigoEnviado() String
+    }
+
+    class IInicioModel {
+        <<interface>>
+        +crearSala(ConfiguracionPartida config) boolean
+        +generarCodigoSala() String
+        +verificarConexion() boolean
+        +obtenerSala(String codigoSala) Sala
+    }
+
+    class IPartidaModel {
+        <<interface>>
+        +obtenerSala(String codigoSala) Sala
+        +validarRequisitosInicio(Sala sala) String
+        +crearPartida(Sala sala) Partida
+        +sortearPrimerTurno(Partida partida) Map
+        +notificarInicio(Partida partida) void
+        +abandonarPartida(Partida partida, String idJugador) void
+        +crearTurnoModel(Partida partida) ITurnoModel
+    }
+
+    class ISincronizacionModel {
+        <<interface>>
+        +suscribir(String codigoSala, ServidorListener listener) void
+        +desuscribir(String codigoSala, ServidorListener listener) void
+        +notificar(EventoSala evento) void
+        +hayConexion() boolean
+        +simularFallaDeRed(boolean falla) void
+    }
+
+    class ITurnoModel {
+        <<interface>>
+        +lanzarDado() int
+        +obtenerFichasMovibles(Jugador jugador, int valor) List~Ficha~
+        +moverFicha(Ficha ficha, int valor) ResultadoMovimiento
+        +verificarGanador(Jugador jugador) boolean
+        +pasarTurno() Jugador
+        +getTablero() Tablero
+        +tieneTiroExtra() boolean
+        +fijarSiguienteTiro(int valor) void
+    }
+
+    class IJuegoEnRedModel {
+        <<interface>>
+        +conectar(String ip, int puerto, Usuario usuario) void
+        +crearSala(int capacidad, String color) String
+        +unirse(String codigoSala, String color) void
+        +cambiarListo() void
+        +iniciarPartida() void
+        +salir() void
+        +cerrar() void
+        +estaConectado() boolean
+        +getSala() Sala
+        +getJugadorLocal() Jugador
+        +crearTurnoModel() ITurnoModel
+        +setAlCambiarSala(Consumer alCambiarSala) void
+        +setAlIniciarPartida(Consumer alIniciarPartida) void
+        +setAlDesconectarse(Runnable alDesconectarse) void
+    }
+
+    class FireBaseAuthModel {
+        -Connection firebaseConnection
+        -String ultimoCodigoEnviado
+        +FireBaseAuthModel(Connection firebaseConnection)
+        +validarCredenciales(String email, String password) boolean
+        +enviarCodigoRecuperacion(String email) boolean
+        +restablecerContrasena(String email, String codigo, String nueva) boolean
+        +verificarDisponibilidad(String email) boolean
+        +crearPerfil(Usuario usuario) boolean
+        +obtenerUsuario(String email) Usuario
+        +getUltimoCodigoEnviado() String
+    }
+
+    class RedInicioModel {
+        -SecureRandom random
+        -Connection redConnection
+        +RedInicioModel(Connection redConnection)
+        +crearSala(ConfiguracionPartida config) boolean
+        +generarCodigoSala() String
+        +verificarConexion() boolean
+        +obtenerSala(String codigoSala) Sala
+    }
+
+    class ServidorPartidaModel {
+        -Connection servidorConnection
+        -ReglasJuego reglas
+        +ServidorPartidaModel(Connection servidorConnection)
+        +obtenerSala(String codigoSala) Sala
+        +validarRequisitosInicio(Sala sala) String
+        +crearPartida(Sala sala) Partida
+        +sortearPrimerTurno(Partida partida) Map
+        +abandonarPartida(Partida partida, String idJugador) void
+        +crearTurnoModel(Partida partida) ITurnoModel
+        +notificarInicio(Partida partida) void
+    }
+
+    class ServidorSincronizacionModel {
+        -Connection servidorConnection
+        +ServidorSincronizacionModel(Connection servidorConnection)
+        +suscribir(String codigoSala, ServidorListener listener) void
+        +desuscribir(String codigoSala, ServidorListener listener) void
+        +notificar(EventoSala evento) void
+        +hayConexion() boolean
+        +simularFallaDeRed(boolean falla) void
+    }
+
+    class ServidorTurnoModel {
+        -Connection servidorConnection
+        -ReglasJuego reglas
+        -Partida partida
+        +ServidorTurnoModel(Connection servidorConnection, Partida partida)
+        +lanzarDado() int
+        +obtenerFichasMovibles(Jugador jugador, int valor) List~Ficha~
+        +moverFicha(Ficha ficha, int valor) ResultadoMovimiento
+        +verificarGanador(Jugador jugador) boolean
+        +pasarTurno() Jugador
+        +getTablero() Tablero
+        +tieneTiroExtra() boolean
+        +fijarSiguienteTiro(int valor) void
+        -sincronizar(Tipo tipo, String mensaje) void
+    }
+
+    class RedJuegoModel {
+        -Executor entregaEventos
+        -ClienteRed cliente
+        -Consumer alCambiarSala
+        -Consumer alIniciarPartida
+        -Runnable alDesconectarse
+        +RedJuegoModel(Executor entregaEventos)
+        +conectar(String ip, int puerto, Usuario usuario) void
+        +crearSala(int capacidad, String color) String
+        +unirse(String codigoSala, String color) void
+        +cambiarListo() void
+        +iniciarPartida() void
+        +salir() void
+        +cerrar() void
+        +crearTurnoModel() ITurnoModel
+    }
+
+    class RedTurnoModel {
+        -ClienteRed red
+        -int siguienteTiro
+        -int eventosMovibles
+        -String idsMovibles
+        +RedTurnoModel(ClienteRed red)
+        +lanzarDado() int
+        +obtenerFichasMovibles(Jugador jugador, int valor) List~Ficha~
+        +moverFicha(Ficha ficha, int valor) ResultadoMovimiento
+        +verificarGanador(Jugador jugador) boolean
+        +pasarTurno() Jugador
+        +getTablero() Tablero
+        +tieneTiroExtra() boolean
+        +fijarSiguienteTiro(int valor) void
+    }
+
+    class Connection {
+        <<Datos>>
+    }
+
+    class ClienteRed {
+        <<Datos>>
+    }
+
+    IAuthModel <|.. FireBaseAuthModel
+    IInicioModel <|.. RedInicioModel
+    IPartidaModel <|.. ServidorPartidaModel
+    ISincronizacionModel <|.. ServidorSincronizacionModel
+    ITurnoModel <|.. ServidorTurnoModel
+    ITurnoModel <|.. RedTurnoModel
+    IJuegoEnRedModel <|.. RedJuegoModel
+
+    ServidorPartidaModel ..> ServidorTurnoModel : crea en crearTurnoModel()
+    RedJuegoModel ..> RedTurnoModel : crea en crearTurnoModel()
+
+    FireBaseAuthModel --> Connection
+    RedInicioModel --> Connection
+    ServidorPartidaModel --> Connection
+    ServidorSincronizacionModel --> Connection
+    ServidorTurnoModel --> Connection
+
+    RedJuegoModel *-- ClienteRed
+    RedTurnoModel --> ClienteRed

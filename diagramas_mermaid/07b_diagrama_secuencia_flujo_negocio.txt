@@ -1,0 +1,63 @@
+%% Diagrama de Secuencia - Flujo Principal del Componente de Negocio
+%% Orquestacion de Casos de Uso (CU1, CU2, CU3 y CU6) en la Capa de Negocio
+sequenceDiagram
+    autonumber
+    participant Client as Capa Presentacion (Consumidor I...Model)
+    participant AuthM as FireBaseAuthModel
+    participant InicioM as RedInicioModel
+    participant PartidaM as ServidorPartidaModel
+    participant TurnoM as ServidorTurnoModel
+    participant SincM as ServidorSincronizacionModel
+    participant Datos as Capa Datos (Connection)
+    participant Dom as Capa Dominio (Sala / Partida / Turno / ReglasJuego)
+
+    Client->>AuthM: validarCredenciales(email, password)
+    AuthM->>Datos: buscarUsuario(email)
+    Datos-->>AuthM: Usuario
+    AuthM-->>Client: true
+
+    Client->>InicioM: generarCodigoSala() y crearSala(config)
+    InicioM->>Datos: existeSala(codigo) y guardarSala(new Sala(config))
+    InicioM-->>Client: true
+
+    Client->>SincM: suscribir(codigoSala, listener)
+    SincM->>Datos: suscribir(codigoSala, listener)
+
+    Client->>PartidaM: validarRequisitosInicio(sala)
+    PartidaM->>Dom: reglas.cumpleMinimoJugadores(sala) y sala.estanTodosListos()
+    Dom-->>PartidaM: Requisitos validos
+    PartidaM-->>Client: null (sin errores)
+
+    Client->>PartidaM: crearPartida(sala) y sortearPrimerTurno(partida)
+    PartidaM->>Dom: Partida.crear(sala), partida.iniciar(), sala.iniciarPartida()
+    loop Desempate automatico en maximo valor de dado
+        PartidaM->>Dom: partida.getDado().lanzar()
+    end
+    PartidaM->>Dom: turno.asignarPrimerTurno(resultados) y partida.setTurnoActual(turno)
+    Client->>PartidaM: notificarInicio(partida)
+    PartidaM->>Datos: notificar(EventoSala PARTIDA_INICIADA)
+
+    Client->>PartidaM: crearTurnoModel(partida)
+    PartidaM-->>Client: new ServidorTurnoModel(connection, partida)
+
+    Client->>TurnoM: lanzarDado()
+    TurnoM->>Dom: partida.lanzarDado() y turno.registrarTiro(valor)
+    TurnoM->>Dom: reglas.pierdeTurnoPorSeises() / obtenerFichasMovibles()
+    TurnoM->>Datos: notificar(EventoSala DADO_LANZADO)
+    TurnoM-->>Client: valor
+
+    Client->>TurnoM: moverFicha(ficha, valor)
+    TurnoM->>Dom: reglas.validarMovimiento(), casillaDestino(), fichaCapturada(), formaBloqueo()
+    TurnoM->>Dom: ficha.salirDeBase() o ficha.avanzar(valor) y tablero.actualizarPosiciones()
+    TurnoM->>Datos: notificar(EventoSala MOVIMIENTO_REALIZADO)
+    TurnoM-->>Client: ResultadoMovimiento
+
+    alt Jugador completa 4 fichas en meta
+        Client->>TurnoM: verificarGanador(jugador)
+        TurnoM->>Dom: partida.finalizar(jugador)
+        TurnoM->>Datos: notificar(EventoSala PARTIDA_FINALIZADA)
+    else Sin tiro extra de 6
+        Client->>TurnoM: pasarTurno()
+        TurnoM->>Dom: partida.siguienteTurno()
+        TurnoM->>Datos: notificar(EventoSala TURNO_CAMBIADO)
+    end

@@ -1,0 +1,43 @@
+%% Diagrama de Secuencia - Envio de un Dato desde un Jugador hasta los Demas
+%% Comunicacion extremo a extremo entre componentes (Modo Red TCP + Capas)
+sequenceDiagram
+    autonumber
+    actor JA as Jugador A (En Turno)
+    participant PresA as Presentacion Cliente A (TableroView / TurnoController)
+    participant NegA as Negocio Cliente A (RedTurnoModel : ITurnoModel)
+    participant DatA as Datos Cliente A (ClienteRed Socket)
+    participant PresSrv as Presentacion Servidor TCP (AtiendeJugador / SalasEnRed)
+    participant NegSrv as Negocio Servidor (ServidorPartidaModel / ServidorTurnoModel)
+    participant DomSrv as Dominio (ReglasJuego / Partida / Protocolo)
+    participant DatB as Datos Demas Jugadores (ClienteRed / Connection)
+    participant PresB as Presentacion Demas Jugadores (TurnoController / TableroView)
+    actor JB as Demas Jugadores (B, C, D)
+
+    JA->>PresA: Selecciona ficha a mover en TableroView
+    PresA->>NegA: moverFicha(ficha, valorDado)
+    NegA->>DatA: pedir("MOVER idFicha valorDado")
+    DatA->>PresSrv: TCP println("MOVER idFicha valorDado") [Puerto 5050]
+
+    PresSrv->>NegSrv: crearTurnoModel(partida).moverFicha(ficha, valor)
+    NegSrv->>DomSrv: validarMovimiento(), casillaDestino(), fichaCapturada(), formaBloqueo()
+    DomSrv-->>NegSrv: Destino valido y efectos de jugada
+    NegSrv->>DomSrv: ficha.avanzar(valor), tablero.actualizarPosiciones(), partida.agregarEvento(msg)
+    DomSrv-->>NegSrv: ResultadoMovimiento
+    NegSrv-->>PresSrv: ResultadoMovimiento
+
+    PresSrv->>DomSrv: Protocolo.partida(partida) y Protocolo.evento(MOVIMIENTO_REALIZADO, msg)
+    DomSrv-->>PresSrv: Tramas "PARTIDA|..." y "EVENTO|MOVIMIENTO_REALIZADO|..."
+
+    par Difusion Push a todos los clientes de la sala (SalasEnRed.difundir)
+        PresSrv->>DatB: TCP println("PARTIDA|...") y println("EVENTO|MOVIMIENTO_REALIZADO|...")
+        DatB->>DatB: Hilo LectorServidor ejecuta aplicarPartida() (actualiza copia Dominio)
+        DatB->>DatB: avisarEvento() -> Connection.notificar(EventoSala)
+        DatB->>PresB: Executor Swing -> eventoSala(EventoSala)
+        PresB->>PresB: mostrarMensaje(msg) y actualizarTablero(tablero)
+        PresB-->>JB: Renderiza y anima el movimiento en pantalla en tiempo real
+    and Respuesta directa de confirmacion al Jugador A
+        PresSrv-->>DatA: TCP println("OK MOVER captura bloqueo meta extra desde")
+        DatA-->>NegA: Cadena de respuesta desencolada de BlockingQueue
+        NegA-->>PresA: ResultadoMovimiento
+        PresA-->>JA: Actualiza tablero local y verifica fin de turno / tiro extra
+    end

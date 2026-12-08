@@ -1,0 +1,27 @@
+%% Diagrama de Paquetes - Componente de Dominio
+%% Paquete base: mx.edu.itson.parchis_pingo.dominio (Sin dependencias hacia otras capas)
+flowchart TB
+    subgraph CompDominio["Componente de Dominio (mx.edu.itson.parchis_pingo.dominio)"]
+        direction TB
+
+        subgraph PkgProtocolo["<<package>> dominio.protocolo"]
+            PList["Clases:<br/>- Protocolo (PUERTO 5050, serializacion SALA|, PARTIDA|, EVENTO|)"]
+        end
+
+        subgraph PkgEventos["<<package>> dominio.eventos"]
+            EvList["Clases e Interfaces:<br/>- EventoSala (y enum interno EventoSala.Tipo)<br/>- ServidorListener (Interfaz Observer)"]
+        end
+
+        subgraph PkgEntidades["<<package>> dominio.entidades"]
+            EnList["Entidades y Reglas Puras del Juego (17 clases):<br/>- Usuario, Jugador, JugadorAdmin, JugadorInvitado<br/>- ConfiguracionPartida, Sala, SolicitudUnirse, SolicitudInicio, RespuestaJugador<br/>- Partida, Turno, Dado, Tablero, Casilla, Ficha<br/>- ReglasJuego, ResultadoMovimiento"]
+        end
+
+        subgraph PkgEnums["<<package>> dominio.enums"]
+            EmList["Enumeraciones de Estado (4 enums):<br/>- EstadoSala (ESPERANDO, INICIO_SOLICITADO, EN_JUEGO)<br/>- EstadoPartida (CREADA, EN_CURSO, FINALIZADA, ABANDONADA)<br/>- EstadoSolicitud (PENDIENTE, ACEPTADA, RECHAZADA, CANCELADA, EXPIRADA)<br/>- EstadoRespuesta (RESPONDIENDO, LISTO, NO_LISTO)"]
+        end
+    end
+
+    PkgProtocolo -.->|"import Sala, Partida, Turno, Jugador"| PkgEntidades
+    PkgProtocolo -.->|"import EventoSala"| PkgEventos
+    PkgEventos -.->|"import Sala"| PkgEntidades
+    PkgEntidades -.->|"import EstadoSala, EstadoPartida, EstadoSolicitud, EstadoRespuesta"| PkgEnums

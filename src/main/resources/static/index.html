@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parchís Pin-Go | Juego Multijugador Web</title>
+    <meta name="description" content="Parchís Pin-Go es una plataforma web moderna e interactiva para jugar al clásico juego de mesa Parchís con amigos en tiempo real.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- Barra de Navegación Superior -->
+        <header class="app-header">
+            <div class="header-brand" id="brand-home-btn">
+                <div class="logo-icon">
+                    <span class="token-pin red"></span>
+                    <span class="token-pin blue"></span>
+                    <span class="token-pin yellow"></span>
+                    <span class="token-pin green"></span>
+                </div>
+                <div class="brand-text">
+                    <h1>Parchís <span class="highlight">Pin-Go</span></h1>
+                    <span class="brand-badge">WEB EDITION</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button id="btn-nueva-ventana" class="btn btn-secondary btn-sm" title="Abre otra pestaña para simular otro jugador en la misma máquina">
+                    <span class="btn-icon">🪟</span>
+                    <span>Nueva Pestaña Jugador</span>
+                </button>
+
+                <button id="btn-toggle-sound" class="btn btn-icon-only" title="Activar/Desactivar Sonido">
+                    <span id="sound-icon">🔊</span>
+                </button>
+
+                <div id="user-chip" class="user-chip hidden">
+                    <div class="user-avatar-badge" id="user-avatar-preview">🦊</div>
+                    <div class="user-info">
+                        <span class="user-name" id="user-display-name">Jugador</span>
+                        <span class="user-email" id="user-display-email">user@test.com</span>
+                    </div>
+                    <button id="btn-logout" class="btn-logout-icon" title="Cerrar Sesión">🚪</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenedor Principal de Vistas -->
+        <main class="main-content">
+
+            <!-- VISTA 1: AUTENTICACIÓN (LOGIN / REGISTRO / RECUPERACIÓN) -->
+            <section id="view-auth" class="view active">
+                <div class="auth-card glass-panel">
+                    <div class="auth-tabs">
+                        <button class="tab-btn active" data-target="tab-login">Iniciar Sesión</button>
+                        <button class="tab-btn" data-target="tab-register">Crear Cuenta</button>
+                        <button class="tab-btn" data-target="tab-recover">Recuperar</button>
+                    </div>
+
+                    <!-- Pestaña Login -->
+                    <div id="tab-login" class="tab-pane active">
+                        <div class="pane-header">
+                            <h2>¡Bienvenido de vuelta!</h2>
+                            <p>Inicia sesión para entrar al tablero de parchís</p>
+                        </div>
+                        <form id="form-login" class="form-flow">
+                            <div class="input-group">
+                                <label for="login-email">Correo Electrónico</label>
+                                <input type="email" id="login-email" placeholder="ejemplo@itson.mx" required value="ana@itson.mx">
+                            </div>
+                            <div class="input-group">
+                                <label for="login-password">Contraseña</label>
+                                <input type="password" id="login-password" placeholder="••••••••" required value="1234">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <span>Entrar al Juego</span>
+                                <span class="arrow">➜</span>
+                            </button>
+                        </form>
+
+                        <div class="demo-quick-access">
+                            <span class="quick-title">⚡ Entra con un clic (una cuenta distinta en cada pestaña):</span>
+                            <div class="quick-chips">
+                                <button class="chip-demo" data-email="ana@itson.mx" data-pass="1234">🦊 Ana</button>
+                                <button class="chip-demo" data-email="beto@itson.mx" data-pass="1234">🦉 Beto</button>
+                                <button class="chip-demo" data-email="carla@itson.mx" data-pass="1234">🐱 Carla</button>
+                                <button class="chip-demo" data-email="dani@itson.mx" data-pass="1234">🐼 Dani</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pestaña Registro -->
+                    <div id="tab-register" class="tab-pane">
+                        <div class="pane-header">
+                            <h2>Crear Nueva Cuenta</h2>
+                            <p>Elige tu avatar y comienza a competir</p>
+                        </div>
+                        <form id="form-register" class="form-flow">
+                            <div class="input-group">
+                                <label for="reg-name">Nombre de Jugador</label>
+                                <input type="text" id="reg-name" placeholder="Tu Apodo" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="reg-email">Correo Electrónico</label>
+                                <input type="email" id="reg-email" placeholder="usuario@correo.com" required>
+                            </div>
+                            <div class="input-group">
+                                <label for="reg-password">Contraseña</label>
+                                <input type="password" id="reg-password" placeholder="Mínimo 4 caracteres" required>
+                            </div>
+                            <div class="input-group">
+                                <label>Selecciona tu Avatar</label>
+                                <div class="avatar-selector" id="reg-avatar-group">
+                                    <label class="avatar-opt active"><input type="radio" name="avatar" value="Zorro" checked><span>🦊</span></label>
+                                    <label class="avatar-opt"><input type="radio" name="avatar" value="Buho"><span>🦉</span></label>
+                                    <label class="avatar-opt"><input type="radio" name="avatar" value="Gato"><span>🐱</span></label>
+                                    <label class="avatar-opt"><input type="radio" name="avatar" value="Panda"><span>🐼</span></label>
+                                    <label class="avatar-opt"><input type="radio" name="avatar" value="Leon"><span>🦁</span></label>
+                                    <label class="avatar-opt"><input type="radio" name="avatar" value="Oso"><span>🐻</span></label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">Registrarme</button>
+                        </form>
+                    </div>
+
+                    <!-- Pestaña Recuperar Contraseña -->
+                    <div id="tab-recover" class="tab-pane">
+                        <div class="pane-header">
+                            <h2>Recuperar Contraseña</h2>
+                            <p>Ingresa tu correo para obtener un código de validación</p>
+                        </div>
+                        <form id="form-recover" class="form-flow">
+                            <div class="input-group">
+                                <label for="rec-email">Correo Electrónico</label>
+                                <input type="email" id="rec-email" placeholder="tu-correo@itson.mx" required>
+                            </div>
+                            <button type="button" id="btn-send-code" class="btn btn-secondary btn-block">Generar Código de Recuperación</button>
+                            <div id="box-reset-fields" class="hidden">
+                                <div class="input-group mt-3">
+                                    <label for="rec-code">Código de 4 Dígitos</label>
+                                    <input type="text" id="rec-code" placeholder="Ej. 4821">
+                                </div>
+                                <div class="input-group">
+                                    <label for="rec-newpass">Nueva Contraseña</label>
+                                    <input type="password" id="rec-newpass" placeholder="••••••••">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">Cambiar Contraseña</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISTA 2: MENÚ PRINCIPAL / LOBBY -->
+            <section id="view-lobby" class="view">
+                <div class="lobby-container">
+                    <div class="lobby-welcome">
+                        <div class="welcome-chip">
+                            <span class="user-huge-avatar" id="lobby-avatar">🦊</span>
+                            <div class="welcome-text">
+                                <h2>¡Hola, <span id="lobby-username">Jugador</span>!</h2>
+                                <p>Elige una opción para empezar a jugar al parchís</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lobby-cards-grid">
+                        <!-- Tarjeta Crear Sala (CU1) -->
+                        <div class="action-card glass-panel" id="card-create-room">
+                            <div class="card-glow-bg red"></div>
+                            <div class="card-icon">👑</div>
+                            <h3>Crear Partida</h3>
+                            <p>Conviértete en Host Admin, personaliza reglas, color y número de participantes.</p>
+                            <button class="btn btn-primary btn-block mt-auto" id="btn-go-create">
+                                <span>Configurar Sala</span>
+                                <span class="arrow">➜</span>
+                            </button>
+                        </div>
+
+                        <!-- Tarjeta Unirse con Código (CU4) -->
+                        <div class="action-card glass-panel" id="card-join-room">
+                            <div class="card-glow-bg blue"></div>
+                            <div class="card-icon">🎟️</div>
+                            <h3>Unirse a Partida</h3>
+                            <p>¿Un amigo ya creó la sala? Ingresa el código de 5 caracteres para ingresar.</p>
+                            <div class="quick-join-input">
+                                <input type="text" id="lobby-quick-code" maxlength="5" placeholder="CÓDIGO" autocomplete="off">
+                                <button class="btn btn-secondary" id="btn-quick-join">Entrar</button>
+                            </div>
+                            <button class="btn btn-outline btn-block mt-auto" id="btn-go-join">Ver opciones avanzadas</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISTA 3: CONFIGURAR SALA (CU1) -->
+            <section id="view-config" class="view">
+                <div class="config-card glass-panel">
+                    <div class="card-top-nav">
+                        <button class="btn btn-ghost btn-sm btn-back-lobby">← Volver al Menú</button>
+                        <h2>⚙️ Configurar Nueva Sala</h2>
+                    </div>
+
+                    <form id="form-create-room" class="form-flow">
+                        <!-- Número de Jugadores -->
+                        <div class="config-section">
+                            <label class="section-label">Capacidad de Jugadores</label>
+                            <div class="segmented-chips" id="cfg-players-selector">
+                                <label class="seg-chip"><input type="radio" name="numJugadores" value="2"><span>2 Jugadores</span></label>
+                                <label class="seg-chip"><input type="radio" name="numJugadores" value="3"><span>3 Jugadores</span></label>
+                                <label class="seg-chip active"><input type="radio" name="numJugadores" value="4" checked><span>4 Jugadores</span></label>
+                            </div>
+                        </div>
+
+                        <!-- Color Inicial del Host -->
+                        <div class="config-section">
+                            <label class="section-label">Tu Color Inicial</label>
+                            <div class="color-chips" id="cfg-color-selector">
+                                <label class="color-chip active red"><input type="radio" name="colorInicial" value="Rojo" checked><span class="dot"></span> Rojo</label>
+                                <label class="color-chip blue"><input type="radio" name="colorInicial" value="Azul"><span class="dot"></span> Azul</label>
+                                <label class="color-chip yellow"><input type="radio" name="colorInicial" value="Amarillo"><span class="dot"></span> Amarillo</label>
+                                <label class="color-chip green"><input type="radio" name="colorInicial" value="Verde"><span class="dot"></span> Verde</label>
+                            </div>
+                        </div>
+
+                        <!-- Modo de Juego -->
+                        <div class="config-section">
+                            <label class="section-label">Modo de Juego</label>
+                            <select id="cfg-modo" class="custom-select">
+                                <option value="Clásico">Clásico (Recorrido estándar de 68 casillas)</option>
+                                <option value="Rápido">Rápido (Salida con cualquier tirada)</option>
+                            </select>
+                        </div>
+
+                        <!-- Reglas Opcionales -->
+                        <div class="config-section toggles-row">
+                            <div class="toggle-card">
+                                <div>
+                                    <span class="toggle-title">Reglas de Barrera</span>
+                                    <span class="toggle-desc">Dos fichas del mismo color bloquean el paso</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="cfg-barrera" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <div class="toggle-card">
+                                <div>
+                                    <span class="toggle-title">Reglas de Captura</span>
+                                    <span class="toggle-desc">Comer una ficha otorga 20 casillas extras</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="cfg-captura" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Apuesta -->
+                        <div class="config-section">
+                            <label class="section-label" for="cfg-apuesta">Apuesta Simbólica (Monedas de Juego)</label>
+                            <input type="number" id="cfg-apuesta" min="0" step="50" value="0" class="custom-input">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">
+                            <span>Crear Sala y Generar Código</span>
+                            <span class="arrow">➜</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- VISTA 4: UNIRSE A SALA CON CÓDIGO (CU4) -->
+            <section id="view-join" class="view">
+                <div class="config-card glass-panel">
+                    <div class="card-top-nav">
+                        <button class="btn btn-ghost btn-sm btn-back-lobby">← Volver al Menú</button>
+                        <h2>🎟️ Unirse a Partida</h2>
+                    </div>
+
+                    <form id="form-join-room" class="form-flow">
+                        <div class="input-group text-center">
+                            <label for="join-code">Ingresa el Código de la Sala</label>
+                            <input type="text" id="join-code" maxlength="5" placeholder="PAR12" class="code-big-input" required autofocus autocomplete="off">
+                            <span class="input-hint">El Host Admin debe compartirte su código de 5 caracteres</span>
+                        </div>
+
+                        <div class="config-section mt-4">
+                            <label class="section-label">Color Preferido</label>
+                            <div class="color-chips" id="join-color-selector">
+                                <label class="color-chip red"><input type="radio" name="joinColor" value="Rojo"><span class="dot"></span> Rojo</label>
+                                <label class="color-chip active blue"><input type="radio" name="joinColor" value="Azul" checked><span class="dot"></span> Azul</label>
+                                <label class="color-chip yellow"><input type="radio" name="joinColor" value="Amarillo"><span class="dot"></span> Amarillo</label>
+                                <label class="color-chip green"><input type="radio" name="joinColor" value="Verde"><span class="dot"></span> Verde</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block btn-lg mt-4">
+                            <span>Ingresar a la Sala</span>
+                            <span class="arrow">➜</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- VISTA 5: SALA DE ESPERA (CU4 & CU5) -->
+            <section id="view-waiting" class="view">
+                <div class="waiting-room-layout">
+                    <!-- Cabecera de la Sala -->
+                    <div class="waiting-header glass-panel">
+                        <div class="room-code-badge">
+                            <span class="code-label">CÓDIGO DE SALA:</span>
+                            <span class="code-val" id="room-display-code">-----</span>
+                            <button class="btn btn-secondary btn-sm" id="btn-copy-code" title="Copiar código al portapapeles">📋 Copiar</button>
+                        </div>
+                        <div class="room-meta">
+                            <span id="room-capacity-badge" class="badge">0/4 Jugadores</span>
+                            <span id="room-mode-badge" class="badge badge-accent">Clásico</span>
+                            <button id="btn-leave-room" class="btn btn-ghost btn-sm text-danger">Salir de la Sala</button>
+                        </div>
+                    </div>
+
+                    <!-- Slots de Jugadores -->
+                    <div class="players-slots-grid" id="players-container">
+                        <!-- Generados dinámicamente -->
+                    </div>
+
+                    <!-- Barra de Acciones de la Sala -->
+                    <div class="waiting-footer glass-panel">
+                        <div class="footer-status-text">
+                            <span id="waiting-status-msg">Esperando a que los jugadores se unan y marquen "Listo"...</span>
+                        </div>
+                        <div class="footer-buttons">
+                            <button id="btn-toggle-ready" class="btn btn-secondary btn-lg">
+                                <span id="ready-toggle-icon">⌛</span>
+                                <span id="ready-toggle-text">Marcar como Listo</span>
+                            </button>
+
+                            <!-- Botón exclusivo para Host -->
+                            <button id="btn-request-start" class="btn btn-primary btn-lg hidden">
+                                <span>🚀 Solicitar Inicio de Partida</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VISTA 6: TABLERO DE JUEGO PARCHÍS (CU3 & CU6) -->
+            <section id="view-game" class="view">
+                <div class="game-view-layout">
+                    <!-- Tablero Central Canvas -->
+                    <div class="board-column">
+                        <div class="board-wrapper glass-panel">
+                            <canvas id="parchis-board" width="750" height="750"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Panel Lateral de Información y Controles -->
+                    <div class="game-sidebar glass-panel">
+                        <div class="sidebar-header">
+                            <h3>Partida en Curso</h3>
+                            <button id="btn-exit-game" class="btn btn-ghost btn-sm text-danger">Abandonar</button>
+                        </div>
+
+                        <!-- Turno Actual -->
+                        <div class="turn-highlight-card" id="turn-card">
+                            <div class="turn-avatar" id="turn-avatar">🦊</div>
+                            <div class="turn-text">
+                                <span class="turn-subtitle">TURNO ACTUAL</span>
+                                <h4 id="turn-player-name">Ana</h4>
+                                <span class="turn-color-tag" id="turn-player-color">Color Rojo</span>
+                            </div>
+                        </div>
+
+                        <!-- Sorteo de Primer Turno (CU3) -->
+                        <div class="game-widget" id="widget-sorteo">
+                            <span class="widget-title">🎲 Sorteo del Primer Turno</span>
+                            <div class="sorteo-results-list" id="sorteo-list">
+                                <!-- Resultados del sorteo de dados -->
+                            </div>
+                        </div>
+
+                        <!-- Dado 3D y Controles (CU6) -->
+                        <div class="game-widget dice-widget">
+                            <div class="dice-interactive-box">
+                                <div id="dice-3d" class="dice-cube val-1">
+                                    <div class="dice-face front">1</div>
+                                    <div class="dice-face back">6</div>
+                                    <div class="dice-face right">3</div>
+                                    <div class="dice-face left">4</div>
+                                    <div class="dice-face top">2</div>
+                                    <div class="dice-face bottom">5</div>
+                                </div>
+                                <div class="dice-status">
+                                    <span class="dice-val-label">Última Tirada:</span>
+                                    <span class="dice-val-number" id="dice-last-val">-</span>
+                                    <span class="dice-streak" id="dice-streak"></span>
+                                </div>
+                            </div>
+                            <button id="btn-roll-dice" class="btn btn-primary btn-block btn-lg" disabled>
+                                <span>🎲 Lanzar Dado</span>
+                            </button>
+                            <span class="hint-small" id="dice-turn-hint">Espera tu turno para lanzar el dado</span>
+
+                            <!-- Modo demostración (parchis.modo-demo=true): fija el siguiente tiro -->
+                            <div class="demo-dice hidden" id="demo-dice">
+                                <span class="demo-label">Dado demo</span>
+                                <button class="demo-chip active" data-val="0">Auto</button>
+                                <button class="demo-chip" data-val="1">1</button>
+                                <button class="demo-chip" data-val="2">2</button>
+                                <button class="demo-chip" data-val="3">3</button>
+                                <button class="demo-chip" data-val="4">4</button>
+                                <button class="demo-chip" data-val="5">5</button>
+                                <button class="demo-chip" data-val="6">6</button>
+                            </div>
+                        </div>
+
+                        <!-- Selector / Estado de Fichas del Jugador Local -->
+                        <div class="game-widget tokens-widget">
+                            <span class="widget-title">Tus Fichas (clic aquí, en el tablero o teclas 1-4)</span>
+                            <div class="token-buttons-grid" id="token-btns-grid">
+                                <!-- Botones de fichas 1..4 -->
+                            </div>
+                        </div>
+
+                        <!-- Marcador de Jugadores -->
+                        <div class="game-widget players-summary-widget">
+                            <span class="widget-title">Posiciones y Meta</span>
+                            <div class="players-score-list" id="game-players-list">
+                                <!-- Tarjetas de jugadores -->
+                            </div>
+                        </div>
+
+                        <!-- Bitácora de movimientos (CU6) -->
+                        <div class="game-widget">
+                            <span class="widget-title">📜 Movimientos</span>
+                            <div class="game-log" id="game-log">
+                                <!-- Eventos de la partida -->
+                            </div>
+                        </div>
+
+                        <!-- Reglas rápidas -->
+                        <details class="game-widget rules-widget">
+                            <summary class="widget-title">📖 Reglas</summary>
+                            <ul class="rules-list">
+                                <li>Saca un <b>5</b> para sacar una ficha de casa.</li>
+                                <li>Un <b>6</b> te da otro tiro (máximo tres seguidos). Al tercer 6 pierdes el turno y tu última ficha vuelve a casa.</li>
+                                <li id="rule-captura">Cae sobre una ficha rival fuera de las casillas ★ para <b>capturarla</b>: regresa a su casa. Al salir de casa capturas a la rival que esté en tu salida.</li>
+                                <li id="rule-barrera">Dos fichas de tu color en una casilla forman un <b>bloqueo</b> que nadie puede pasar.</li>
+                                <li>Las casillas ★ y las salidas son seguras.</li>
+                                <li>El recorrido y los turnos van en sentido horario. Necesitas el número exacto para entrar a la meta. ¡Gana quien meta sus 4 fichas!</li>
+                            </ul>
+                        </details>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- MODAL FIN DE PARTIDA (CU6) -->
+        <div id="modal-winner" class="modal-overlay hidden">
+            <div class="modal-card glass-panel">
+                <div class="modal-icon winner-icon" id="winner-icon">🏆</div>
+                <h3 id="winner-title">¡Partida terminada!</h3>
+                <p id="winner-message">Ganador</p>
+                <div class="confirm-players-responses" id="winner-ranking"></div>
+                <div class="modal-actions-row">
+                    <button id="btn-winner-lobby" class="btn btn-primary btn-lg">Volver al Lobby</button>
+                    <button id="btn-winner-board" class="btn btn-secondary btn-lg">Ver tablero</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL CONFIRMAR INICIO (CU5) -->
+        <div id="modal-confirm-start" class="modal-overlay hidden">
+            <div class="modal-card glass-panel">
+                <div class="modal-icon">⏱️</div>
+                <h3>¿Confirmas que estás listo para jugar?</h3>
+                <p>El anfitrión ha solicitado iniciar la partida. Confirma antes de que termine el tiempo.</p>
+
+                <div class="countdown-circle-container">
+                    <div class="countdown-number" id="confirm-timer-val">15</div>
+                    <span class="countdown-unit">segundos</span>
+                </div>
+
+                <!-- Lista de estados de respuesta de los jugadores -->
+                <div class="confirm-players-responses" id="confirm-players-list">
+                    <!-- Items de confirmación -->
+                </div>
+
+                <div class="modal-actions-row">
+                    <button id="btn-modal-accept" class="btn btn-success btn-lg">¡Estoy Listo!</button>
+                    <button id="btn-modal-decline" class="btn btn-secondary btn-lg">No Listo</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL SALA INCOMPLETA / ALERTA -->
+        <div id="modal-alert" class="modal-overlay hidden">
+            <div class="modal-card glass-panel">
+                <div class="modal-icon" id="alert-icon">⚠️</div>
+                <h3 id="alert-title">Atención</h3>
+                <p id="alert-message">Mensaje informativo</p>
+                <button id="btn-close-alert" class="btn btn-primary btn-block mt-4">Entendido</button>
+            </div>
+        </div>
+
+        <!-- Toast Notifications Container -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <!-- Script de la Aplicación Web -->
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+%% Diagrama de Secuencia - Flujo Principal del Componente de Dominio
+%% Ciclo de vida de las entidades y reglas puras del juego Parchis
+sequenceDiagram
+    autonumber
+    participant Sala as Sala / SolicitudInicio
+    participant Jug as Jugador (Admin / Invitado)
+    participant Part as Partida
+    participant Turno as Turno / Dado
+    participant Reglas as ReglasJuego
+    participant Tab as Tablero / Casilla
+    participant Ficha as Ficha
+    participant Prot as Protocolo
+
+    Sala->>Jug: agregarJugador(anfitrion) y agregarJugador(invitado)
+    Jug->>Ficha: setColor(color) -> crea 4 Fichas en estado BASE (progreso -1)
+    Sala->>Sala: crearSolicitudInicio(timeout) -> EstadoSala.INICIO_SOLICITADO
+    Sala->>Jug: registrarRespuesta(LISTO) -> estanTodosListos() = true
+
+    Reglas->>Sala: validarRequisitosInicio(sala) [minimo 2, conectados y listos]
+    Part->>Sala: Partida.crear(sala) e iniciar() -> EstadoPartida.EN_CURSO
+    Part->>Tab: Inicializa 52 Casillas (SALIDA, SEGURO, NORMAL)
+    Turno->>Turno: asignarPrimerTurno(resultadosSorteo) en sentido horario
+
+    Part->>Turno: lanzarDado() -> Dado.lanzar()
+    Turno->>Turno: registrarTiro(valor) [incrementa tirosSeguidos si valor == 6]
+
+    Reglas->>Tab: calcularDestino(ficha, valor)
+    alt Ficha en BASE y valor == 5
+        Reglas->>Tab: Verifica si cabe o captura en casillaSalida(color)
+        Ficha->>Ficha: salirDeBase() -> moverA(0) [estado RECORRIDO]
+    else Ficha en RECORRIDO o PASILLO
+        Reglas->>Tab: Verifica ausencia de bloqueos en ruta y tiro exacto a META (56)
+        Reglas->>Tab: Evalua fichaCapturada(destino, ficha) y formaBloqueo(destino, ficha)
+        opt Hay captura en casilla no segura o salida
+            Reglas->>Ficha: rival.regresarABase() [progreso -1, posicion 0]
+        end
+        Ficha->>Ficha: avanzar(valor) -> moverA(progreso + valor)
+        opt Ficha alcanza PROGRESO_META (56)
+            Jug->>Jug: incrementarFichasEnMeta()
+        end
+    end
+
+    Tab->>Tab: actualizarPosiciones(jugadores) -> recoloca Fichas en Casillas 1..52
+    Prot->>Part: Protocolo.partida(partida) -> genera linea serializada PARTIDA|...

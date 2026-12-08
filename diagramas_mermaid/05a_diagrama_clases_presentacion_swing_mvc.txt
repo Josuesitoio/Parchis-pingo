@@ -1,0 +1,287 @@
+%% Diagrama de Clases - Componente Presentacion (Subsistema Escritorio Swing MVC)
+%% Paquetes: presentacion.controlador y presentacion.vista
+classDiagram
+    class ServidorListener {
+        <<interface>>
+        +eventoSala(EventoSala evento) void
+    }
+
+    class VentanaJuego {
+        -Usuario usuario
+        -Jugador jugadorLocal
+        -Sala sala
+        -int valorDadoDemo
+        -ISincronizacionModel sincronizacion
+        +mostrar(JComponent vista) void
+        +entrarSala(Sala sala, Jugador jugador) void
+        +setSesionRed(Sala sala, Jugador jugador) void
+        +salirDeSala() void
+        +alCerrar(Runnable r) void
+        +setControladores(InicioController i, UnirsePartidaController u, SolicitarInicioController s, IniciarPartidaController ip, TurnoController t) void
+        +getUsuario() Usuario
+        +getJugadorLocal() Jugador
+        +getSala() Sala
+    }
+
+    class Estilo {
+        <<final>>
+        +aplicarTema() void
+        +colorDe(String nombre) Color
+        +columna() JPanel
+        +tarjeta() JPanel
+        +botonPrimario(String texto) JButton
+        +botonSecundario(String texto) JButton
+        +avatar(String avatar, Color color, int tam) Icon
+    }
+
+    class AuthController {
+        -LoginView loginView
+        -RegistroView registroView
+        -RecuperarContrasenaView recuperarView
+        -RestablecerContrasenaView restablecerView
+        -IAuthModel authModel
+        -VentanaJuego ventana
+        -String emailEnRecuperacion
+        +iniciar() void
+        -manejarLogin() void
+        -manejarRegistro() void
+        -manejarRecuperacion() void
+        -manejarRestablecimiento() void
+    }
+
+    class InicioController {
+        -InicioView inicioView
+        -ConfigurarPartidaView configurarView
+        -IInicioModel inicioModel
+        -VentanaJuego ventana
+        -Runnable cerrarSesion
+        +iniciar() void
+        +setCerrarSesion(Runnable r) void
+        -manejarMenuInicio() void
+        -manejarConfiguracionPartida() void
+    }
+
+    class UnirsePartidaController {
+        -IngresarCodigoView ingresarCodigoView
+        -SalaEsperaView salaEsperaView
+        -IPartidaModel partidaModel
+        -ISincronizacionModel sincronizacion
+        -VentanaJuego ventana
+        -Sala sala
+        +iniciar() void
+        +unirsePartida(String codigo) void
+        +notificarVista() void
+    }
+
+    class SolicitarInicioController {
+        -SalaEsperaView salaEsperaView
+        -ConfirmarInicioView confirmarView
+        -EstadoSolicitudInicioView estadoView
+        -SalaIncompletaView incompletaView
+        -IPartidaModel partidaModel
+        -ISincronizacionModel sincronizacion
+        -VentanaJuego ventana
+        -Sala sala
+        -Jugador jugadorLocal
+        -SolicitudInicio solicitud
+        +iniciar(Sala sala, Jugador jugador) void
+        +toggleListo() void
+        +iniciarSolicitudInicio() void
+        +confirmarSolicitudInicio() void
+        +manejarRespuestaJugador(String idSol, String idJug, boolean aceptada) void
+        +cancelarSolicitudInicio(String idSol) void
+        +verificarTodosListos(String idSol) boolean
+        +lanzarPartida(String codigoSala) void
+        +eventoSala(EventoSala e) void
+    }
+
+    class IniciarPartidaController {
+        -SalaEsperaView salaEsperaView
+        -TableroView tableroView
+        -IPartidaModel partidaModel
+        -VentanaJuego ventana
+        +iniciar() void
+        +manejarIniciarPartida() void
+        +manejarPartidaIniciada(Partida partida) void
+        +manejarPartidaIniciada(Partida partida, ITurnoModel turnoModel) void
+    }
+
+    class TurnoController {
+        -TableroView tableroView
+        -VentanaJuego ventana
+        -ISincronizacionModel sincronizacion
+        -ITurnoModel turnoModel
+        -int valorDado
+        -Partida partida
+        +iniciar() void
+        +setPartida(Partida partida, ITurnoModel turnoModel) void
+        +actualizarTablero() void
+        +eventoSala(EventoSala e) void
+        -manejarLanzarDado() void
+        -manejarSeleccionFicha() void
+        -manejarFinTurno(ResultadoMovimiento resultado) void
+    }
+
+    class RedController {
+        -JugarEnRedView redView
+        -SalaEsperaView salaView
+        -IJuegoEnRedModel redModel
+        -VentanaJuego ventana
+        -boolean jugando
+        +iniciar() void
+        -conectar() void
+        -crearSala() void
+        -unirse() void
+        -mostrarSala(Sala sala) void
+        -iniciarPartida(Partida partida) void
+        -salirDeSala() void
+    }
+
+    class LoginView {
+        +getEmail() String
+        +getPassword() String
+        +mostrarMensaje(String msg) void
+        +limpiar() void
+        +addLoginListener(ActionListener l) void
+        +addIrRegistroListener(ActionListener l) void
+    }
+
+    class RegistroView {
+        +getDatosRegistro() Usuario
+        +mostrarMensaje(String msg) void
+        +limpiar() void
+        +addRegistroListener(ActionListener l) void
+    }
+
+    class RecuperarContrasenaView {
+        +getEmailRecuperacion() String
+        +mostrarMensaje(String msg) void
+        +addEnviarCodigoListener(ActionListener l) void
+    }
+
+    class RestablecerContrasenaView {
+        +getCodigoAutenticacion() String
+        +getNuevaContrasena() String
+        +getRepetirContrasena() String
+        +addRestablecerListener(ActionListener l) void
+    }
+
+    class InicioView {
+        +mostrarMenu(Usuario usuario) void
+        +addCrearPartidaListener(ActionListener l) void
+        +addUnirsePartidaListener(ActionListener l) void
+        +addJugarEnRedListener(ActionListener l) void
+        +addCerrarSesionListener(ActionListener l) void
+    }
+
+    class ConfigurarPartidaView {
+        +getDatosConfiguracion() ConfiguracionPartida
+        +mostrarMensaje(String msg) void
+        +reiniciar() void
+        +addCrearSalaListener(ActionListener l) void
+    }
+
+    class IngresarCodigoView {
+        +mostrarFormulario() void
+        +capturarCodigo() String
+        +mostrarError(String msg) void
+        +addUnirseListener(ActionListener l) void
+    }
+
+    class JugarEnRedView {
+        +getIp() String
+        +getPuerto() String
+        +getColor() String
+        +getCapacidad() int
+        +getCodigo() String
+        +mostrarConectado(boolean c, String srv) void
+        +addConectarListener(ActionListener l) void
+        +addCrearSalaListener(ActionListener l) void
+        +addUnirseListener(ActionListener l) void
+    }
+
+    class SalaEsperaView {
+        +mostrarSala(Sala sala, Jugador local) void
+        +actualizarLista(List~Jugador~ lista, int capacidad) void
+        +mostrarSolicitudInicio(boolean visible) void
+        +addToggleListoListener(ActionListener l) void
+        +addIniciarJuegoListener(ActionListener l) void
+        +addSalirListener(ActionListener l) void
+    }
+
+    class ConfirmarInicioView {
+        +mostrarConfirmacion(int listos, int total) void
+        +cerrar() void
+        +addConfirmarListener(ActionListener l) void
+    }
+
+    class EstadoSolicitudInicioView {
+        +mostrarEstadoSolicitud(int segundos) void
+        +actualizarEstado(Map estados) void
+        +cerrar() void
+    }
+
+    class SalaIncompletaView {
+        +mostrar(Map estados, int listos, int total) void
+        +cerrar() void
+    }
+
+    class TableroView {
+        +mostrarTablero(Partida partida) void
+        +mostrarSorteoTurnos(Map resultados) void
+        +resaltarTurno(Jugador jugador) void
+        +getFichaSeleccionada() Ficha
+        +mostrarValorDado(int valor) void
+        +resaltarFichasMovibles(List~Ficha~ fichas) void
+        +actualizarTablero(Tablero tablero) void
+        +habilitarDado(boolean habilitar) void
+        +mostrarGanador(Jugador ganador, boolean esLocal) boolean
+        +addLanzarDadoListener(ActionListener l) void
+        +addSeleccionarFichaListener(MouseListener l) void
+    }
+
+    ServidorListener <|.. SolicitarInicioController
+    ServidorListener <|.. TurnoController
+
+    VentanaJuego --> InicioController
+    VentanaJuego --> UnirsePartidaController
+    VentanaJuego --> SolicitarInicioController
+    VentanaJuego --> IniciarPartidaController
+    VentanaJuego --> TurnoController
+
+    AuthController --> LoginView
+    AuthController --> RegistroView
+    AuthController --> RecuperarContrasenaView
+    AuthController --> RestablecerContrasenaView
+    AuthController --> VentanaJuego
+
+    InicioController --> InicioView
+    InicioController --> ConfigurarPartidaView
+    InicioController --> VentanaJuego
+
+    UnirsePartidaController --> IngresarCodigoView
+    UnirsePartidaController --> SalaEsperaView
+    UnirsePartidaController --> VentanaJuego
+
+    SolicitarInicioController --> SalaEsperaView
+    SolicitarInicioController --> ConfirmarInicioView
+    SolicitarInicioController --> EstadoSolicitudInicioView
+    SolicitarInicioController --> SalaIncompletaView
+    SolicitarInicioController --> VentanaJuego
+
+    IniciarPartidaController --> SalaEsperaView
+    IniciarPartidaController --> TableroView
+    IniciarPartidaController --> VentanaJuego
+
+    TurnoController --> TableroView
+    TurnoController --> VentanaJuego
+
+    RedController --> InicioView
+    RedController --> JugarEnRedView
+    RedController --> SalaEsperaView
+    RedController --> VentanaJuego
+
+    TableroView ..> Estilo
+    SalaEsperaView ..> Estilo
+    ConfigurarPartidaView ..> Estilo
+    LoginView ..> Estilo
